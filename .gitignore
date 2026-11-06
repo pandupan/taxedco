@@ -32,6 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+/generated/prisma/
+/playwright-report/
+/test-results/
+/public/assets/videos/*.mp4
+!/public/assets/videos/learning-demo.mp4
+/.local/
+/task_plan.md
+/findings.md
+/progress.md
 
 # vercel
 .vercel

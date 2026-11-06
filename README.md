@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Taxedco
 
-## Getting Started
+MVP Tax Education & Consulting. Next.js App Router dan TypeScript untuk frontend/backend, Prisma 7, PostgreSQL Neon, Better Auth, shadcn/ui Radix, Tailwind CSS 4, dan Cloudinary.
 
-First, run the development server:
+## Menjalankan lokal
 
-```bash
+Gunakan Node.js 24 LTS. Salin `.env.example` menjadi `.env.local`, isi koneksi Neon dan secret autentikasi, lalu jalankan:
+
+```sh
+npm ci
+npm run db:migrate
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000. Checkout ini sudah memiliki `.env.local` yang diabaikan Git dan database Neon khusus MVP. Akun demo berada pada `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD` dan `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` di file tersebut. Password dibuat acak saat seed; tidak ada kredensial bawaan dalam kode. Seed berikutnya tidak menimpa konten atau akun yang sudah ada.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Alur utama
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Publik: beranda, katalog/filter kategori, detail kelas, artikel, informasi Taxedco, pencarian contoh, dan tema terang/gelap.
+- Peserta: daftar/masuk email dan Google, dashboard, pre-test, video, penandaan materi selesai, post-test, profil, dan sertifikat demo.
+- Admin: `/admin`, CRUD kelas/modul video/artikel, penyusunan soal dan kunci jawaban, publikasi/draf, serta daftar peserta.
+- Penyimpanan: progres, jawaban, nilai, profil dan sertifikat tersimpan di PostgreSQL. Foto/video hasil unggahan memakai Cloudinary; database menyimpan URL.
 
-## Learn More
+Pre-test membuka materi tanpa syarat nilai. Post-test hanya dapat dikirim setelah pre-test dan semua materi selesai. Nilai minimal 70 menerbitkan satu sertifikat per pendaftaran. Nilai dihitung di server; kunci jawaban tidak dikirim ke peserta. Sertifikat menyimpan nama/judul/nilai saat pertama terbit dan hanya dapat dibuka pemiliknya. Tombol cetak mendukung simpan PDF melalui browser.
 
-To learn more about Next.js, take a look at the following resources:
+Kelas berpeserta tidak dapat dihapus; gunakan status draf untuk mengarsipkan. Susunan modul dikunci setelah ada peserta. Soal yang telah dikerjakan dikunci agar riwayat nilai tetap konsisten.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Konfigurasi layanan
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Google OAuth memakai aplikasi web dengan origin `http://localhost:3000` dan redirect `http://localhost:3000/api/auth/callback/google`. Isi `AUTH_GOOGLE_ID` dan `AUTH_GOOGLE_SECRET`; restart server jika perubahan environment tidak terbaca. Aplikasi Google masih dalam mode testing. Scopes hanya identitas dasar, email, dan profil. Domain/deployment lain memerlukan origin dan callback tersendiri.
 
-## Deploy on Vercel
+Isi `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@dnfj9dlxr` untuk mengaktifkan unggahan. Kredensial server tidak memakai awalan `NEXT_PUBLIC_`. Tanpa kredensial valid, kontrol unggah menunjukkan status belum tersedia. Gambar JPG/PNG/WebP maksimal 5 MB; video MP4/WebM maksimal 25 MB. Unggahan gambar/video konten hanya untuk admin, foto profil untuk akun sendiri. File diperiksa berdasarkan ukuran dan signature, bukan ekstensi saja.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Video contoh dari tautan pengguna diunduh sekali ke `public/assets/videos/learning-demo.mp4` dan dipakai semua modul. Metadata terverifikasi: H.264/AAC, 854×480, sekitar 5 menit, 6,4 MB. Foto bisnis serta sumbernya berada di `public/assets/`. Gunakan materi milik/lisensi Taxedco sebelum merilis untuk umum.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Struktur
+
+```text
+app/(public)       Portal dan katalog
+app/(auth)         Masuk dan daftar
+app/(learning)     Dashboard, profil, kelas, sertifikat
+app/(admin)        Pengelolaan konten dan peserta
+app/api            Better Auth dan unggahan Cloudinary
+components/ui      Sumber komponen shadcn/ui
+lib/actions        Mutasi server dengan pemeriksaan akses
+lib/session.ts     Pengguna aktif dan pemeriksaan role tersimpan
+lib/queries.ts     Query konten publik tanpa kunci jawaban
+lib/validation.ts  Validasi input dan batas URL media
+prisma             Schema, migration, seed idempoten
+tests              Unit rules dan alur browser nyata
+DESIGN.md          Identitas, token, komposisi, dan alasan desain
+```
+
+## Pemeriksaan
+
+```sh
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm run test:e2e
+```
+
+E2E memakai Microsoft Edge yang terpasang, satu worker, dan database lokal yang dikonfigurasi. Browser/server tidak dimock. Fixture tes memakai nama/alamat `qa-*` atau `e2e-*` dalam domain `.test`. Jangan arahkan tes ke database produksi. Saat menjalankan beberapa proses Playwright bersamaan, beri `--output` berbeda. Ringkasan bukti dan batas verifikasi ada di `docs/QA.md`; hasil sementara/screenshot berada di `.local/qa` yang tidak masuk Git.
+
+## Batas tahap pertama
+
+Konten/soal/sertifikat adalah contoh. Pencarian hanya memfilter saran lokal, belum mengindeks peraturan. Durasi kelas adalah metadata contoh; materi selesai ditandai peserta, bukan pelacakan waktu tonton. Email/password belum mencakup verifikasi email atau pemulihan kata sandi. Pembayaran, forum, sertifikasi profesi, dan publikasi produksi berada di luar milestone ini. Halaman privasi/ketentuan merupakan informasi MVP, perlu ditinjau sebelum peluncuran publik. Metadata situs memakai `noindex` selama tahap lokal.
+
+Panduan resmi yang digunakan: [Next.js](https://nextjs.org/docs/app), [shadcn/ui](https://ui.shadcn.com/docs), [Prisma](https://www.prisma.io/docs/orm), [Neon](https://neon.com/docs), [Better Auth](https://www.better-auth.com/docs), [Cloudinary](https://cloudinary.com/documentation), serta contoh kode Context7 dan dokumentasi Next.js yang dibundel dalam dependensi.
