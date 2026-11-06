@@ -32,7 +32,7 @@ Kelas berpeserta tidak dapat dihapus; gunakan status draf untuk mengarsipkan. Su
 
 Google OAuth memakai aplikasi web dengan origin `http://localhost:3000` dan redirect `http://localhost:3000/api/auth/callback/google`. Isi `AUTH_GOOGLE_ID` dan `AUTH_GOOGLE_SECRET`; restart server jika perubahan environment tidak terbaca. Aplikasi Google masih dalam mode testing. Scopes hanya identitas dasar, email, dan profil. Domain/deployment lain memerlukan origin dan callback tersendiri.
 
-Konfigurasi Cloudinary pada checkout lokal sudah aktif. Saat mengkloning repository, isi `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@dnfj9dlxr` di `.env.local` untuk mengaktifkan unggahan. Kredensial server tidak memakai awalan `NEXT_PUBLIC_`. Tanpa kredensial valid, kontrol unggah menunjukkan status belum tersedia. Gambar JPG/PNG/WebP maksimal 5 MB; video MP4/WebM maksimal 25 MB. Unggahan gambar/video konten hanya untuk admin, foto profil untuk akun sendiri. File diperiksa berdasarkan ukuran dan signature, bukan ekstensi saja.
+Konfigurasi Cloudinary pada checkout lokal sudah aktif. Saat mengkloning repository, isi `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@dnfj9dlxr` di `.env.local` untuk mengaktifkan unggahan. Kredensial server tidak memakai awalan `NEXT_PUBLIC_`. Tanpa kredensial valid, kontrol unggah menunjukkan status belum tersedia. Gambar JPG/PNG/WebP maksimal 5 MB; video MP4/WebM maksimal 25 MB. Unggahan gambar/video konten hanya untuk admin, foto profil untuk akun sendiri. File dikirim langsung dari browser ke Cloudinary menggunakan parameter bertanda tangan. Endpoint penyelesaian memverifikasi tiket, pemilik, serta metadata ukuran dan format aktual sebelum mengembalikan URL.
 
 Video contoh dari tautan pengguna diunduh sekali ke `public/assets/videos/learning-demo.mp4` dan dipakai semua modul. Metadata terverifikasi: H.264/AAC, 854×480, sekitar 5 menit, 6,4 MB. Foto bisnis serta sumbernya berada di `public/assets/`. Gunakan materi milik/lisensi Taxedco sebelum merilis untuk umum.
 
@@ -53,6 +53,16 @@ prisma             Schema, migration, seed idempoten
 tests              Unit rules dan alur browser nyata
 DESIGN.md          Identitas, token, komposisi, dan alasan desain
 ```
+
+## Hosting Vercel
+
+Target produksi: `https://taxedco.vercel.app`, Node.js 24 dan region Singapore (`sin1`) dekat Neon. Root directory repository adalah `./`, framework Next.js, install/build menggunakan default npm dan `npm run build`. Jangan menjalankan seed lokal sebagai bagian build produksi.
+
+Environment produksi yang diperlukan: `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, dan `CLOUDINARY_URL`. Atur semuanya hanya untuk Production. Gunakan branch/database dan secret autentikasi terpisah dari lokal. Google OAuth memerlukan origin produksi dan callback `/api/auth/callback/google` pada domain tersebut.
+
+Kredensial produksi disimpan operator di `.env.production.local` yang diabaikan Git. Password demo produksi kuat dan berbeda; nilai lokal di `.env.local` tidak berubah. `DEMO_*` tidak diperlukan sebagai environment runtime Vercel.
+
+Unggahan tidak mengirim berkas melalui Vercel Function. Aplikasi meminta tanda tangan dengan JSON kecil, browser mengirim file langsung ke Cloudinary tanpa cookie aplikasi, lalu server memverifikasi metadata. Tiket dibatasi 10 menit dan terikat pengguna/jenis/publicID. Format, ukuran, otorisasi serta batas permintaan tetap diperiksa; batas file 5 MiB gambar dan 25 MiB video.
 
 ## Pemeriksaan
 

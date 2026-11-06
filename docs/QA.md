@@ -6,8 +6,8 @@ Verified locally on 6 November 2026, including the review follow-up. Development
 
 | Check                        | Result          | Evidence                                                                                                                                                                     |
 | ---------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Browser regression           | PASS, 16/16     | Real Microsoft Edge, real Next.js server, isolated Neon database; `.local/test-results-github-release/.last-run.json` contains `passed` and no failed tests                  |
-| Business/parser tests        | PASS, 5/5       | Grading, valid answers, pre/post prerequisites, media URL boundaries, and video URL parser                                                                                   |
+| Browser regression           | PASS, 17/17     | Real Microsoft Edge, real Next.js server, isolated Neon database; `.local/test-results-vercel-ready/.last-run.json` contains `passed` and no failed tests                    |
+| Business/parser tests        | PASS, 12/12     | Grading, valid answers, pre/post prerequisites, media URL boundaries, and video URL parser                                                                                   |
 | TypeScript                   | PASS            | `npm run typecheck` and production build type check                                                                                                                          |
 | ESLint                       | PASS            | `npm run lint`, no warnings                                                                                                                                                  |
 | Production build             | PASS            | Fresh `.next/BUILD_ID`, compiled app route manifest, unchanged watched application source                                                                                    |
@@ -18,6 +18,14 @@ Verified locally on 6 November 2026, including the review follow-up. Development
 | Secrets                      | PASS            | Actual local secrets absent from staged text and client JavaScript; `.env.local`, `.local`, generated client, and browser output are ignored                                 |
 | Production dependencies      | PASS            | `npm audit --omit=dev` reports zero vulnerabilities; this does not claim development tooling has no advisories                                                               |
 | Cloudinary successful upload | PASS            | Real profile, cover image and video uploads succeed; photo/module URLs persist after reload; CDN image/video responses succeed; only owned test assets are cleaned afterward |
+
+## Vercel readiness
+
+- Direct Cloudinary upload verified with PNG/JPEG normalized to WebP and a6.4MB MP4; file body never crosses app API.
+- Small JSON sign/complete calls, absent application cookies on provider upload, tampered/foreign tickets403, role denial403, anonymous401 and cross-origin403 verified.
+  -7media security/policy unit cases cover HMAC/expiry, owned IDs, declared policy, actual metadata and origin rules.
+- Oversized chunkedJSON without Content-Length returns413 through a bounded reader.
+- Production Neon branch is separate, has its own database password, fresh auth secret, strong demo passwords and cleaned QA accounts. Local configuration remains unchanged.
 
 ## Click-through evidence
 

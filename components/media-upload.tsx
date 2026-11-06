@@ -6,6 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
+type SignedUpload = {
+  uploadUrl: string;
+  params: Record<string, string | number | boolean>;
+  apiKey: string;
+  signature: string;
+  ticket: string;
+  error?: string;
+};
+
 export function MediaUpload({
   kind,
   value,
@@ -43,14 +52,54 @@ export function MediaUpload({
       );
       return;
     }
+    const acceptedTypes =
+      kind === "video"
+        ? ["video/mp4", "video/webm"]
+        : ["image/jpeg", "image/png", "image/webp"];
+    if (!file.size || !acceptedTypes.includes(file.type)) {
+      setError(
+        kind === "video"
+          ? "Pilih video MP4 atau WebM yang tidak kosong."
+          : "Pilih gambar JPG, PNG, atau WebP yang tidak kosong.",
+      );
+      return;
+    }
     setPending(true);
     try {
+      const signResponse = await fetch("/api/media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "sign",
+          kind,
+          size: file.size,
+          contentType: file.type,
+        }),
+      });
+      const signed: SignedUpload = await signResponse.json();
+      if (!signResponse.ok)
+        throw new Error(signed.error || "Unggahan belum dapat disiapkan.");
+
       const form = new FormData();
       form.set("file", file);
-      form.set("kind", kind);
-      const response = await fetch("/api/media", {
+      for (const [name, value] of Object.entries(signed.params)) {
+        form.set(name, String(value));
+      }
+      form.set("api_key", signed.apiKey);
+      form.set("signature", signed.signature);
+      const providerResponse = await fetch(signed.uploadUrl, {
         method: "POST",
         body: form,
+        credentials: "omit",
+      });
+      const provider = await providerResponse.json();
+      if (!providerResponse.ok || provider.error)
+        throw new Error("Unggahan ke penyimpanan gagal. Silakan coba lagi.");
+
+      const response = await fetch("/api/media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "complete", ticket: signed.ticket }),
       });
       const data = await response.json();
       if (!response.ok || typeof data.url !== "string")
@@ -58,7 +107,11 @@ export function MediaUpload({
       onChange(data.url);
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : "Unggahan belum berhasil.",
+        error instanceof TypeError || error instanceof SyntaxError
+          ? "Koneksi bermasalah. Silakan coba unggah kembali."
+          : error instanceof Error
+            ? error.message
+            : "Unggahan belum berhasil.",
       );
     } finally {
       setPending(false);

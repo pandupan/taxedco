@@ -1,5 +1,45 @@
 import { test, expect } from "@playwright/test";
 import { randomBytes } from "node:crypto";
+import { request as httpRequest } from "node:http";
+
+test("media JSON rejects an oversized chunked body without a content-length", async ({
+  request,
+}) => {
+  const login = await request.post("/api/auth/sign-in/email", {
+    headers: { Origin: "http://localhost:3000" },
+    data: {
+      email: process.env.DEMO_USER_EMAIL,
+      password: process.env.DEMO_USER_PASSWORD,
+    },
+  });
+  expect(login.status()).toBe(200);
+  const state = await request.storageState();
+  const cookie = state.cookies
+    .map((entry) => `${entry.name}=${entry.value}`)
+    .join("; ");
+  const status = await new Promise<number | undefined>((resolve, reject) => {
+    const sent = httpRequest(
+      "http://localhost:3000/api/media",
+      {
+        method: "POST",
+        headers: {
+          Origin: "http://localhost:3000",
+          "Content-Type": "application/json",
+          "Transfer-Encoding": "chunked",
+          Cookie: cookie,
+        },
+      },
+      (response) => {
+        response.resume();
+        response.on("end", () => resolve(response.statusCode));
+      },
+    );
+    sent.on("error", reject);
+    sent.write(Buffer.alloc(4097, 32));
+    sent.end();
+  });
+  expect(status).toBe(413);
+});
 
 test("profile changes persist and storage readiness is honest", async ({
   page,
@@ -38,13 +78,11 @@ test("profile changes persist and storage readiness is honest", async ({
     ).toBeDisabled();
     const failedUpload = await page.request.post("/api/media", {
       headers: { Origin: "http://localhost:3000" },
-      multipart: {
+      data: {
+        action: "sign",
         kind: "avatar",
-        file: {
-          name: "example.png",
-          mimeType: "image/png",
-          buffer: Buffer.from("invalid"),
-        },
+        size: 100,
+        contentType: "image/png",
       },
     });
     expect(failedUpload.status()).toBe(503);
@@ -56,10 +94,22 @@ test("media upload rejects anonymous and cross-origin requests", async ({
 }) => {
   const crossOrigin = await request.post("/api/media", {
     headers: { Origin: "https://untrusted.example" },
+    data: {
+      action: "sign",
+      kind: "avatar",
+      size: 100,
+      contentType: "image/png",
+    },
   });
   expect(crossOrigin.status()).toBe(403);
   const anonymous = await request.post("/api/media", {
     headers: { Origin: "http://localhost:3000" },
+    data: {
+      action: "sign",
+      kind: "avatar",
+      size: 100,
+      contentType: "image/png",
+    },
   });
   expect(anonymous.status()).toBe(401);
 });
