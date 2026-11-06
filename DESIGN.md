@@ -9,7 +9,7 @@ Design Read: professional tax learning portal, approachable corporate editorial 
 ## Identity and tokens
 
 - Royal blue `#2d5fa5` is the brand anchor, connecting the supplied swatch with links and primary learning actions. Root CSS owns semantic token definitions; components consume `primary`, `background`, `foreground`, `card`, `muted`, `muted-foreground`, `border`, and their shadcn counterparts.
-- White and cool neutral surfaces provide reading space. Navy is reserved for the utility bar and footer, where it frames the learning portal. Dark mode uses the same semantic hierarchy with sufficiently separated surfaces.
+- White and cool neutral surfaces provide reading space. Navy is reserved for the footer, where it frames the learning portal. Dark mode uses the same semantic hierarchy with sufficiently separated surfaces.
 - `--footer-background`, `--footer-foreground`, and `--footer-accent` are shared shell tokens; define them in both root themes.
 - Plus Jakarta Sans supports an approachable professional identity, Indonesian reading, and readable form labels. Headings use medium/semibold weight and close tracking; body copy uses relaxed line height. No display monospace.
 - Blue emphasis in a two-part headline and understated numbered lesson rows form the repeated motif: a clear starting point and a next learning step.
@@ -17,7 +17,7 @@ Design Read: professional tax learning portal, approachable corporate editorial 
 ## Composition
 
 - Main container: `.container-page`, maximum 1240 px, responsive horizontal padding. `.section-space` controls generous public-page section spacing.
-- Home: asymmetric editorial hero with a business photograph, topic navigation strip, comparable course cards, a text-led learning sequence, editorial article rows, and consultation handoff. The varied structures follow content needs.
+- Home: asymmetric editorial hero with a business photograph, comparable course cards, a text-led learning sequence, editorial article rows, and consultation handoff. The varied structures follow content needs. Topic filters live in the catalog to keep the homepage focused.
 - Course cards are uniform because learners compare the same facts: topic, title, module count, and duration. Article rows are compact to support scanning rather than mimicking course cards.
 - Course detail separates curriculum and context from one enrollment action. Course counts and durations come from stored records; they are never promotional estimates.
 - The header exposes a small real navigation set; the mobile sheet carries the same destinations. Footer focuses on learning, company access, and prototype notices.

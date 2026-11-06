@@ -13,7 +13,9 @@ npm run db:seed
 npm run dev
 ```
 
-Buka http://localhost:3000. Checkout ini sudah memiliki `.env.local` yang diabaikan Git dan database Neon khusus MVP. Akun demo berada pada `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD` dan `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` di file tersebut. Password dibuat acak saat seed; tidak ada kredensial bawaan dalam kode. Seed berikutnya tidak menimpa konten atau akun yang sudah ada.
+Buka http://localhost:3000. Checkout ini sudah memiliki `.env.local` yang diabaikan Git dan database Neon khusus MVP. Akun demo berada pada `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD` dan `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` di file tersebut. Password dibuat acak jika belum diatur; tidak ada password bawaan dalam kode. Setelah mengubah password demo di `.env.local`, jalankan `npm run db:seed` untuk menyinkronkan hash database dan mengakhiri sesi demo lama. Konten, profil, dan progres yang sudah ada tetap dipertahankan.
+
+Untuk membuka dashboard admin, masuk dengan `DEMO_ADMIN_EMAIL` dan `DEMO_ADMIN_PASSWORD`, lalu buka `/admin` atau pilih **Kelola konten** pada menu akun. Akun Google yang mendaftar otomatis memiliki role peserta; akun tersebut tidak otomatis mendapatkan akses admin.
 
 ## Alur utama
 
@@ -30,7 +32,7 @@ Kelas berpeserta tidak dapat dihapus; gunakan status draf untuk mengarsipkan. Su
 
 Google OAuth memakai aplikasi web dengan origin `http://localhost:3000` dan redirect `http://localhost:3000/api/auth/callback/google`. Isi `AUTH_GOOGLE_ID` dan `AUTH_GOOGLE_SECRET`; restart server jika perubahan environment tidak terbaca. Aplikasi Google masih dalam mode testing. Scopes hanya identitas dasar, email, dan profil. Domain/deployment lain memerlukan origin dan callback tersendiri.
 
-Isi `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@dnfj9dlxr` untuk mengaktifkan unggahan. Kredensial server tidak memakai awalan `NEXT_PUBLIC_`. Tanpa kredensial valid, kontrol unggah menunjukkan status belum tersedia. Gambar JPG/PNG/WebP maksimal 5 MB; video MP4/WebM maksimal 25 MB. Unggahan gambar/video konten hanya untuk admin, foto profil untuk akun sendiri. File diperiksa berdasarkan ukuran dan signature, bukan ekstensi saja.
+Konfigurasi Cloudinary pada checkout lokal sudah aktif. Saat mengkloning repository, isi `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@dnfj9dlxr` di `.env.local` untuk mengaktifkan unggahan. Kredensial server tidak memakai awalan `NEXT_PUBLIC_`. Tanpa kredensial valid, kontrol unggah menunjukkan status belum tersedia. Gambar JPG/PNG/WebP maksimal 5 MB; video MP4/WebM maksimal 25 MB. Unggahan gambar/video konten hanya untuk admin, foto profil untuk akun sendiri. File diperiksa berdasarkan ukuran dan signature, bukan ekstensi saja.
 
 Video contoh dari tautan pengguna diunduh sekali ke `public/assets/videos/learning-demo.mp4` dan dipakai semua modul. Metadata terverifikasi: H.264/AAC, 854×480, sekitar 5 menit, 6,4 MB. Foto bisnis serta sumbernya berada di `public/assets/`. Gunakan materi milik/lisensi Taxedco sebelum merilis untuk umum.
 
@@ -62,7 +64,7 @@ npm run build
 npm run test:e2e
 ```
 
-E2E memakai Microsoft Edge yang terpasang, satu worker, dan database lokal yang dikonfigurasi. Browser/server tidak dimock. Fixture tes memakai nama/alamat `qa-*` atau `e2e-*` dalam domain `.test`. Jangan arahkan tes ke database produksi. Saat menjalankan beberapa proses Playwright bersamaan, beri `--output` berbeda. Ringkasan bukti dan batas verifikasi ada di `docs/QA.md`; hasil sementara/screenshot berada di `.local/qa` yang tidak masuk Git.
+E2E memakai Microsoft Edge yang terpasang, satu worker, dan database lokal yang dikonfigurasi. Browser/server tidak dimock. Fixture tes memakai nama/alamat `qa-*` atau `e2e-*` dalam domain `.test`. Tes unggahan memakai Cloudinary sungguhan jika kredensial tersedia, lalu membersihkan aset uji miliknya; tanpa kredensial tes tersebut ditandai skipped. Jangan arahkan tes ke database produksi. Saat menjalankan beberapa proses Playwright bersamaan, beri `--output` berbeda. Ringkasan bukti dan batas verifikasi ada di `docs/QA.md`; hasil sementara/screenshot berada di `.local/qa` yang tidak masuk Git.
 
 ## Batas tahap pertama
 

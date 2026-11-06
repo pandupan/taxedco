@@ -1,7 +1,7 @@
 import { config } from "dotenv";
 import { appendFile } from "node:fs/promises";
 import { randomBytes, randomUUID } from "node:crypto";
-import { hashPassword } from "better-auth/crypto";
+import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../generated/prisma/client";
 
@@ -134,7 +134,27 @@ async function seedDemoAccount(
       `\n${emailKey}=${email}\n${passwordKey}=${password}\n`,
     );
   }
-  if (await db.user.findUnique({ where: { email } })) return;
+  const existing = await db.user.findUnique({ where: { email } });
+  if (existing) {
+    if (existing.role !== prefix)
+      throw new Error("Email demo sudah digunakan oleh role lain.");
+    const account = await db.account.findFirst({
+      where: { userId: existing.id, providerId: "credential" },
+    });
+    if (!account?.password)
+      throw new Error("Akun demo harus memakai login email/password.");
+    if (!(await verifyPassword({ hash: account.password, password }))) {
+      const hashed = await hashPassword(password);
+      await db.$transaction([
+        db.account.update({
+          where: { id: account.id },
+          data: { password: hashed },
+        }),
+        db.session.deleteMany({ where: { userId: existing.id } }),
+      ]);
+    }
+    return;
+  }
   const id = randomUUID();
   await db.user.create({
     data: {

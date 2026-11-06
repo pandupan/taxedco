@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-  ArrowUpRight,
   BookOpen,
   ChevronDown,
   FileText,
@@ -145,23 +144,6 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
   return (
     <>
       <header className="relative z-30 border-b bg-background">
-        <div className="bg-[var(--footer-background)] text-[var(--footer-foreground)]">
-          <div className="container-page flex items-center justify-between gap-4 py-2 text-[11px] sm:text-xs">
-            <p>Tax Education & Consulting</p>
-            <p className="hidden opacity-85 sm:block">
-              Pemahaman yang tumbuh bersama Anda.
-            </p>
-            <a
-              href="https://taxedco.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 underline-offset-4 hover:underline"
-            >
-              Website perusahaan{" "}
-              <ArrowUpRight className="size-3" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
         <div className="container-page flex h-20 items-center justify-between gap-5">
           <Link href="/" aria-label="Taxedco, beranda" className="shrink-0">
             <span className="block text-[30px] font-bold leading-none tracking-tight text-primary">

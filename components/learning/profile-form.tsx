@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { updateProfile } from "@/lib/actions/profile";
 import { MediaUpload } from "@/components/media-upload";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +35,10 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
         <p className="mt-2 mb-5 text-sm leading-6 text-muted-foreground">
           Gunakan foto yang membantu Anda dikenali di ruang belajar.
         </p>
+        <Avatar className="mb-5 size-24">
+          <AvatarImage src={image || undefined} alt="Foto profil" />
+          <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+        </Avatar>
         <MediaUpload
           kind="avatar"
           value={image}
@@ -89,7 +94,7 @@ export function ProfileForm({ user }: { user: ProfileUser }) {
               defaultValue={user.phone ?? ""}
               maxLength={30}
               disabled={pending}
-              placeholder="Contoh: 081234567890"
+              placeholder="Contoh: 08xx xxxx xxxx"
             />
           </div>
           <div className="space-y-2">

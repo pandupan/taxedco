@@ -105,23 +105,6 @@ export default async function Home() {
         </div>
       </section>
 
-      <div className="border-b">
-        <div className="container-page flex flex-wrap items-center gap-x-7 gap-y-3 py-5 text-sm">
-          <span className="font-semibold">Mulai dari topik Anda</span>
-          {["Dasar Perpajakan", "Pajak Penghasilan", "PPN", "Pajak Bisnis"].map(
-            (category) => (
-              <Link
-                key={category}
-                href={`/kelas?kategori=${encodeURIComponent(category)}`}
-                className="text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
-              >
-                {category}
-              </Link>
-            ),
-          )}
-        </div>
-      </div>
-
       <section className="container-page section-space">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -276,9 +259,6 @@ export default async function Home() {
           <Button asChild variant="secondary" className="mt-7 w-full">
             <Link href="/daftar">Buat akun belajar</Link>
           </Button>
-          <p className="mt-4 text-xs leading-5 opacity-80">
-            Versi MVP dengan konten dan sertifikat contoh.
-          </p>
         </aside>
       </section>
       <ConsultationSection />

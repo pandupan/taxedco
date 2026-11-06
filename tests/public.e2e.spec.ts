@@ -18,7 +18,8 @@ test.beforeEach(async ({ page }) => {
   browserErrors = [];
   page.on("pageerror", (error) => browserErrors.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error") browserErrors.push(message.text());
+    if (message.type() === "error")
+      browserErrors.push(`${message.text()} (${message.location().url})`);
   });
 });
 
@@ -117,12 +118,73 @@ test("home leads to all seeded classes and real category results", async ({
       page.getByText("1 kelas tersedia", { exact: true }),
     ).toBeVisible();
   }
+});
 
+test("requested home simplification preserves navigation and catalog filters", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.locator('main a[href*="/kelas?kategori="]').first().click();
+  const header = page.getByRole("banner");
+  expect(
+    await header
+      .getByText("Tax Education & Consulting", { exact: true })
+      .count(),
+  ).toBe(0);
+  expect(
+    await header
+      .getByText("Pemahaman yang tumbuh bersama Anda.", { exact: true })
+      .count(),
+  ).toBe(0);
+  expect(
+    await header
+      .getByRole("link", { name: "Website perusahaan", exact: true })
+      .count(),
+  ).toBe(0);
+  expect(
+    await page.getByText("Mulai dari topik Anda", { exact: true }).count(),
+  ).toBe(0);
+  expect(
+    await page
+      .getByText("Versi MVP dengan konten dan sertifikat contoh.", {
+        exact: true,
+      })
+      .count(),
+  ).toBe(0);
+
+  await expect(
+    header.getByRole("link", { name: "Taxedco, beranda", exact: true }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("button", { name: "Buka pencarian", exact: true }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("button", {
+      name: "Ganti tema terang atau gelap",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("link", { name: "Masuk akun", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "Website perusahaan", exact: true }),
+  ).toBeVisible();
+
+  await header
+    .getByRole("link", { name: "Kelas belajar", exact: true })
+    .click();
+  const filters = page.getByRole("navigation", {
+    name: "Filter kategori kelas",
+  });
+  await filters
+    .getByRole("link", { name: "Dasar Perpajakan", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: courseTitles[0], exact: true }),
   ).toBeVisible();
+  await expect(page.locator("main h3")).toHaveCount(1);
 });
 
 test("insight navigation opens a complete article and returns to the catalog", async ({
