@@ -26,10 +26,6 @@ export default async function InsightsPage() {
             Luangkan waktu untuk membaca, menghubungkan gagasan, dan melengkapi
             pemahaman Anda.
           </p>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Seluruh artikel adalah materi contoh, bukan rujukan peraturan atau
-            nasihat perpajakan.
-          </p>
         </div>
       </section>
       <section className="container-page section-space grid items-start gap-12 lg:grid-cols-[1fr_280px]">
@@ -55,9 +51,6 @@ export default async function InsightsPage() {
                 <div className="self-center">
                   <p className="mb-3 text-xs font-medium text-primary">
                     {article.category}{" "}
-                    <span className="text-muted-foreground">
-                      · Materi contoh
-                    </span>
                   </p>
                   <h2 className="text-xl font-semibold leading-snug tracking-tight">
                     <Link

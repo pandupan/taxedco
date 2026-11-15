@@ -44,9 +44,6 @@ export default async function CertificatePage({
         <h1 className="mt-6 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
           Sertifikat Penyelesaian
         </h1>
-        <p className="mt-2 text-xs font-semibold tracking-wider text-primary">
-          SERTIFIKAT DEMO
-        </p>
         <p className="mt-8 text-sm text-muted-foreground">Diberikan kepada</p>
         <p
           data-learner
@@ -79,8 +76,8 @@ export default async function CertificatePage({
           Nomor {certificate.code}
         </p>
         <p className="mx-auto mt-4 max-w-md text-xs leading-5 text-muted-foreground">
-          Dokumen contoh untuk demonstrasi platform Taxedco. Bukan bukti
-          kompetensi, lisensi, atau sertifikasi profesi perpajakan.
+          Diterbitkan oleh Taxedco sebagai catatan penyelesaian kelas dan
+          evaluasi pembelajaran.
         </p>
       </article>
     </>

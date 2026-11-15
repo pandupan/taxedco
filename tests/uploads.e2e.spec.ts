@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { statSync } from "node:fs";
 import path from "node:path";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test-fixtures";
 import { v2 as cloudinary } from "cloudinary";
 
 type UploadFile = string | { name: string; mimeType: string; buffer: Buffer };
@@ -240,7 +240,9 @@ test("an administrator uploads an image and video and saves their URLs in a modu
     await page.getByRole("button", { name: "Buat kelas", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/kelas\/(?!baru)[a-z0-9]+$/);
     courseId = new URL(page.url()).pathname.split("/").at(-1)!;
-    await page.getByRole("tab", { name: "Modul video", exact: true }).click();
+    await page
+      .getByRole("tab", { name: "Modul video & PDF", exact: true })
+      .click();
     await page
       .getByLabel("Judul modul", { exact: true })
       .fill("Modul uji video Cloudinary");
@@ -255,9 +257,9 @@ test("an administrator uploads an image and video and saves their URLs in a modu
     expect(videoUrl).toMatch(
       /^https:\/\/res\.cloudinary\.com\/dnfj9dlxr\/video\/upload\//,
     );
-    await expect(page.getByLabel("Alamat video", { exact: true })).toHaveValue(
-      videoUrl,
-    );
+    await expect(
+      page.getByLabel("Alamat video (opsional)", { exact: true }),
+    ).toHaveValue(videoUrl);
     await page
       .getByRole("button", { name: "Tambahkan modul", exact: true })
       .click();
@@ -268,10 +270,12 @@ test("an administrator uploads an image and video and saves their URLs in a modu
       }),
     ).toHaveAttribute("aria-selected", "true");
     await page.reload();
-    await page.getByRole("tab", { name: "Modul video", exact: true }).click();
-    await expect(page.getByLabel("Alamat video", { exact: true })).toHaveValue(
-      videoUrl,
-    );
+    await page
+      .getByRole("tab", { name: "Modul video & PDF", exact: true })
+      .click();
+    await expect(
+      page.getByLabel("Alamat video (opsional)", { exact: true }),
+    ).toHaveValue(videoUrl);
     const cdn = await page.request.head(videoUrl);
     expect(cdn.status()).toBe(200);
     expect(cdn.headers()["content-type"]).toMatch(/^video\//);

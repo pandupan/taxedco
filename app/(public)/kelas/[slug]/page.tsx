@@ -15,8 +15,15 @@ import { enroll } from "@/lib/actions/learning";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { EnrollButton } from "@/components/site/enroll-button";
+import { getCurrentUser } from "@/lib/session";
+import { hasCourseAccess } from "@/lib/access";
+import { Button } from "@/components/ui/button";
+import { CheckoutButton } from "@/components/payments/checkout-button";
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ akses?: string }>;
+};
 
 export async function generateMetadata({
   params,
@@ -25,9 +32,17 @@ export async function generateMetadata({
   return { title: course?.title ?? "Kelas tidak ditemukan" };
 }
 
-export default async function CourseDetailPage({ params }: PageProps) {
+export default async function CourseDetailPage({
+  params,
+  searchParams,
+}: PageProps) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
+  const user = await getCurrentUser();
+  const accessible = user
+    ? await hasCourseAccess(user, course)
+    : course.price === 0;
+  const accessExpired = (await searchParams).akses === "berakhir";
 
   return (
     <main id="main-content" className="pb-16">
@@ -47,7 +62,6 @@ export default async function CourseDetailPage({ params }: PageProps) {
             <Badge variant="secondary" className="rounded-sm">
               {course.level}
             </Badge>
-            <span className="text-xs text-muted-foreground">Materi contoh</span>
           </div>
           <h1 className="mt-5 max-w-3xl text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
             {course.title}
@@ -66,7 +80,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
             </span>
             <span className="flex items-center gap-2">
               <Award className="size-4" aria-hidden="true" />
-              Sertifikat contoh
+              Sertifikat penyelesaian
             </span>
           </div>
         </div>
@@ -140,13 +154,32 @@ export default async function CourseDetailPage({ params }: PageProps) {
         </div>
         <Card className="gap-0 py-0 shadow-none lg:sticky lg:top-6">
           <CardContent className="p-6">
-            <h2 className="text-lg font-semibold">Siap mulai memahami?</h2>
+            <h2 className="text-lg font-semibold">
+              {course.price
+                ? new Intl.NumberFormat("id-ID", {
+                    style: "currency",
+                    currency: "IDR",
+                    maximumFractionDigits: 0,
+                  }).format(course.price)
+                : "Kelas gratis"}
+            </h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Tambahkan kelas ini ke dashboard Anda dan ikuti alur belajarnya.
+              {accessible
+                ? "Tambahkan kelas ini ke dashboard Anda dan lanjutkan pembelajaran."
+                : "Beli kelas ini untuk akses tanpa batas waktu, atau gunakan Premium untuk seluruh kelas."}
             </p>
+            {accessExpired && (
+              <p
+                role="status"
+                className="mt-4 rounded-md border p-3 text-sm leading-6"
+              >
+                Akses Premium untuk kelas ini telah berakhir. Progres Anda tetap
+                tersimpan. Beli kelas atau aktifkan Premium untuk melanjutkan.
+              </p>
+            )}
             <ul className="my-6 space-y-4 text-sm">
               {[
-                "Video per modul",
+                "Materi pembelajaran per modul",
                 "Pre-test dan post-test",
                 "Progres tersimpan di akun",
                 "Sertifikat setelah lulus",
@@ -160,12 +193,26 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 </li>
               ))}
             </ul>
-            <form action={enroll.bind(null, course.id)}>
-              <EnrollButton />
-            </form>
+            {accessible ? (
+              <form action={enroll.bind(null, course.id)}>
+                <EnrollButton />
+              </form>
+            ) : (
+              <div className="space-y-3">
+                <CheckoutButton
+                  purchase={{ kind: "COURSE", courseId: course.id }}
+                >
+                  Beli kelas ini
+                </CheckoutButton>
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/premium">Lihat paket Premium</Link>
+                </Button>
+              </div>
+            )}
             <p className="mt-4 text-xs leading-5 text-muted-foreground">
-              Anda akan diminta masuk jika belum memiliki sesi. Kelas ini
-              menggunakan konten contoh untuk pengujian MVP.
+              {course.price && !accessible
+                ? "Pembayaran menggunakan Midtrans Sandbox untuk transaksi uji. Akses aktif setelah pembayaran terkonfirmasi."
+                : "Progres dan hasil pembelajaran tersimpan pada akun Anda."}
             </p>
           </CardContent>
         </Card>

@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { getCurrentUser } from "@/lib/session";
 import { Toaster } from "@/components/ui/sonner";
+import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -35,9 +36,9 @@ export default async function RootLayout({
           <a href="#main-content" className="skip-link">
             Lewati ke konten utama
           </a>
-          <SiteHeader user={user} />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
+          <AppShell header={<SiteHeader user={user} />} footer={<SiteFooter />}>
+            {children}
+          </AppShell>
           <Toaster richColors />
         </ThemeProvider>
       </body>

@@ -11,15 +11,32 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
-import { completeLesson } from "@/lib/actions/learning";
+import { hasCourseAccess } from "@/lib/access";
+import { isAdmin } from "@/lib/roles";
+import { completeLesson, enroll } from "@/lib/actions/learning";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { QuizForm } from "@/components/learning/quiz-form";
 import { VideoPlayer } from "@/components/learning/video-player";
+import { DocumentViewer } from "@/components/learning/document-viewer";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Ruang belajar" };
+
+const courseContents = {
+  lessons: { orderBy: { position: "asc" as const } },
+  quizzes: {
+    select: {
+      id: true,
+      type: true,
+      questions: {
+        select: { id: true, prompt: true, options: true },
+        orderBy: { position: "asc" as const },
+      },
+    },
+  },
+};
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -34,22 +51,13 @@ export default async function LearningPage({
   const { slug } = await params;
   const query = await searchParams;
   const enrollment = await db.enrollment.findFirst({
-    where: { userId: user.id, course: { slug, published: true } },
+    where: {
+      userId: user.id,
+      course: { slug, ...(isAdmin(user) ? {} : { published: true }) },
+    },
     include: {
       course: {
-        include: {
-          lessons: { orderBy: { position: "asc" } },
-          quizzes: {
-            select: {
-              id: true,
-              type: true,
-              questions: {
-                select: { id: true, prompt: true, options: true },
-                orderBy: { position: "asc" },
-              },
-            },
-          },
-        },
+        include: courseContents,
       },
       progress: { select: { lessonId: true } },
       attempts: {
@@ -59,7 +67,11 @@ export default async function LearningPage({
       certificate: true,
     },
   });
-  if (!enrollment) {
+  const previewCourse =
+    !enrollment && isAdmin(user)
+      ? await db.course.findUnique({ where: { slug }, include: courseContents })
+      : null;
+  if (!enrollment && !previewCourse) {
     const course = await db.course.findUnique({
       where: { slug },
       select: { published: true },
@@ -68,11 +80,15 @@ export default async function LearningPage({
     redirect(`/kelas/${slug}`);
   }
 
-  const { course } = enrollment;
+  const course = enrollment?.course ?? previewCourse;
+  if (!course) notFound();
+  const preview = !enrollment;
+  if (!(await hasCourseAccess(user, course)))
+    redirect(`/kelas/${slug}?akses=berakhir`);
   const completedIds = new Set(
-    enrollment.progress.map((item) => item.lessonId),
+    enrollment?.progress.map((item) => item.lessonId) ?? [],
   );
-  const hasPreTest = enrollment.attempts.some(
+  const hasPreTest = enrollment?.attempts.some(
     (attempt) => attempt.quiz.type === "PRE",
   );
   const allLessonsDone =
@@ -86,7 +102,7 @@ export default async function LearningPage({
     course.lessons.find((lesson) => !completedIds.has(lesson.id)) ??
     course.lessons[0];
   const testType =
-    !hasPreTest || query.tes === "pre"
+    (!hasPreTest && !isAdmin(user)) || query.tes === "pre"
       ? "PRE"
       : query.tes === "post"
         ? "POST"
@@ -94,7 +110,7 @@ export default async function LearningPage({
   const quiz = testType
     ? course.quizzes.find((item) => item.type === testType)
     : null;
-  const postLocked = testType === "POST" && !allLessonsDone;
+  const postLocked = testType === "POST" && !allLessonsDone && !isAdmin(user);
   const lessonHref = (id: string) => `/belajar/${course.slug}?materi=${id}`;
   const preHref = `/belajar/${course.slug}?tes=pre`;
   const postHref = `/belajar/${course.slug}?tes=post`;
@@ -107,11 +123,24 @@ export default async function LearningPage({
       >
         Kembali ke kelas saya
       </Link>
+      {preview && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-primary/5 p-4">
+          <p className="max-w-xl text-sm leading-7">
+            Pratinjau administrator. Seluruh materi dapat dibuka. Aktifkan
+            progres jika ingin mengerjakan evaluasi dan menyimpan pencapaian
+            pada akun Anda.
+          </p>
+          <form action={enroll.bind(null, course.id)}>
+            <Button type="submit" variant="outline">
+              Aktifkan progres kelas
+            </Button>
+          </form>
+        </div>
+      )}
       <div className="mt-5 mb-7 flex flex-wrap items-end justify-between gap-5">
         <div>
           <div className="mb-3 flex items-center gap-3">
             <Badge variant="secondary">{course.level}</Badge>
-            <span className="text-xs text-muted-foreground">Materi contoh</span>
           </div>
           <h1 className="max-w-3xl text-2xl leading-tight font-semibold tracking-tight md:text-3xl">
             {course.title}
@@ -141,7 +170,7 @@ export default async function LearningPage({
                 Selesaikan materi terlebih dahulu
               </h2>
               <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-                Post-test terbuka setelah semua video ditandai selesai. Progres
+                Post-test terbuka setelah semua materi ditandai selesai. Progres
                 belajar Anda tersimpan secara otomatis saat menandai materi.
               </p>
               {currentLesson && (
@@ -166,7 +195,31 @@ export default async function LearningPage({
                     : "Pilih satu jawaban untuk setiap soal. Nilai minimal kelulusan adalah 70 dan Anda dapat mencoba kembali."}
                 </p>
               </div>
-              {quiz ? (
+              {quiz && preview ? (
+                <ol className="space-y-5">
+                  {quiz.questions.map((question, index) => (
+                    <li key={question.id} className="rounded-lg border p-5">
+                      <h3 className="font-medium">
+                        {index + 1}. {question.prompt}
+                      </h3>
+                      <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                        {Array.isArray(question.options) &&
+                          question.options
+                            .filter(
+                              (item): item is string =>
+                                typeof item === "string",
+                            )
+                            .map((option, optionIndex) => (
+                              <li key={optionIndex}>
+                                {String.fromCharCode(65 + optionIndex)}.{" "}
+                                {option}
+                              </li>
+                            ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              ) : quiz ? (
                 <QuizForm
                   key={quiz.id}
                   quizId={quiz.id}
@@ -195,10 +248,12 @@ export default async function LearningPage({
             </section>
           ) : currentLesson ? (
             <section>
-              <VideoPlayer
-                url={currentLesson.videoUrl}
-                title={currentLesson.title}
-              />
+              {currentLesson.videoUrl && (
+                <VideoPlayer
+                  url={currentLesson.videoUrl}
+                  title={currentLesson.title}
+                />
+              )}
               <div className="mt-6 flex flex-wrap items-start justify-between gap-5">
                 <div>
                   <p className="mb-2 text-xs font-medium text-primary">
@@ -216,36 +271,53 @@ export default async function LearningPage({
                     {currentLesson.duration} menit
                   </p>
                 </div>
-                <form
-                  action={completeLesson.bind(
-                    null,
-                    course.id,
-                    currentLesson.id,
-                  )}
-                >
-                  <Button
-                    type="submit"
-                    variant={
-                      completedIds.has(currentLesson.id) ? "outline" : "default"
-                    }
-                    disabled={completedIds.has(currentLesson.id)}
+                {!preview && (
+                  <form
+                    action={completeLesson.bind(
+                      null,
+                      course.id,
+                      currentLesson.id,
+                    )}
                   >
-                    <Check className="size-4" aria-hidden="true" />
-                    {completedIds.has(currentLesson.id)
-                      ? "Materi selesai"
-                      : "Tandai selesai"}
-                  </Button>
-                </form>
+                    <Button
+                      type="submit"
+                      variant={
+                        completedIds.has(currentLesson.id)
+                          ? "outline"
+                          : "default"
+                      }
+                      disabled={completedIds.has(currentLesson.id)}
+                    >
+                      <Check className="size-4" aria-hidden="true" />
+                      {completedIds.has(currentLesson.id)
+                        ? "Materi selesai"
+                        : "Tandai selesai"}
+                    </Button>
+                  </form>
+                )}
               </div>
+              {currentLesson.documentPublicId && (
+                <div className="mt-5 rounded-lg border bg-card p-5">
+                  <h3 className="mb-2 text-sm font-semibold">
+                    Modul pembelajaran
+                  </h3>
+                  <p className="mb-4 text-sm text-muted-foreground">
+                    Baca dokumen pendamping untuk memperdalam materi ini.
+                  </p>
+                  <DocumentViewer
+                    lessonId={currentLesson.id}
+                    name={currentLesson.documentName || currentLesson.title}
+                  />
+                </div>
+              )}
               <div className="mt-6 border-t border-border pt-6">
                 <h3 className="mb-3 text-sm font-semibold">Tentang materi</h3>
                 <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
                   {currentLesson.description}
                 </p>
                 <p className="mt-5 text-xs leading-6 text-muted-foreground">
-                  Video pada modul ini menggunakan materi contoh yang sama. Klik
-                  “Tandai selesai” setelah menonton untuk menyimpan progres
-                  Anda.
+                  Klik “Tandai selesai” setelah mempelajari materi untuk
+                  menyimpan progres Anda.
                 </p>
               </div>
               {allLessonsDone && (
@@ -268,7 +340,7 @@ export default async function LearningPage({
             <div className="rounded-xl border border-dashed border-border p-8">
               <h2 className="text-xl font-semibold">Materi sedang disiapkan</h2>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Video pembelajaran akan muncul di sini setelah dipublikasikan.
+                Materi pembelajaran akan muncul di sini setelah dipublikasikan.
               </p>
             </div>
           )}
@@ -305,7 +377,7 @@ export default async function LearningPage({
             </li>
             {course.lessons.map((lesson, index) => (
               <li key={lesson.id}>
-                {hasPreTest ? (
+                {hasPreTest || isAdmin(user) ? (
                   <Link
                     href={lessonHref(lesson.id)}
                     aria-current={
@@ -358,7 +430,7 @@ export default async function LearningPage({
               </li>
             ))}
             <li>
-              {allLessonsDone && hasPreTest ? (
+              {(allLessonsDone && hasPreTest) || isAdmin(user) ? (
                 <Link
                   href={postHref}
                   aria-current={testType === "POST" ? "page" : undefined}
@@ -383,7 +455,7 @@ export default async function LearningPage({
               )}
             </li>
           </ol>
-          {enrollment.certificate && (
+          {enrollment?.certificate && (
             <div className="border-t border-border bg-primary/5 p-5">
               <Link
                 href={`/dashboard/sertifikat/${enrollment.certificate.code}`}

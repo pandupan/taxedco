@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test-fixtures";
 import { randomBytes } from "node:crypto";
 import { request as httpRequest } from "node:http";
 

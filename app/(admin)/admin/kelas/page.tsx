@@ -5,6 +5,10 @@ import { requireAdmin } from "@/lib/session";
 import { deleteCourse } from "@/lib/actions/admin";
 import { AdminPageHeading } from "@/components/admin/page-heading";
 import { DeleteButton } from "@/components/admin/delete-button";
+import {
+  TableFilters,
+  TablePagination,
+} from "@/components/admin/table-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,9 +23,38 @@ import {
 
 export const metadata: Metadata = { title: "Kelola kelas" };
 
-export default async function AdminCoursesPage() {
+export default async function AdminCoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+}) {
   await requireAdmin();
+  const search = await searchParams;
+  const q = typeof search.q === "string" ? search.q.trim().slice(0, 100) : "";
+  const status = ["published", "draft"].includes(search.status ?? "")
+    ? search.status!
+    : "all";
+  const where = {
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" as const } },
+            { category: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+    ...(status !== "all" ? { published: status === "published" } : {}),
+  };
+  const total = await db.course.count({ where });
+  const requested = Number(search.page);
+  const page = Math.min(
+    Math.max(1, Math.ceil(total / 20)),
+    Number.isSafeInteger(requested) && requested > 0 ? requested : 1,
+  );
   const courses = await db.course.findMany({
+    where,
+    take: 20,
+    skip: (page - 1) * 20,
     orderBy: { updatedAt: "desc" },
     include: { _count: { select: { lessons: true, enrollments: true } } },
   });
@@ -30,12 +63,29 @@ export default async function AdminCoursesPage() {
     <>
       <AdminPageHeading
         title="Kelas & materi"
-        description="Atur informasi kelas, video pembelajaran, dan evaluasi peserta."
+        description="Atur informasi kelas, harga, video, berkas PDF, dan evaluasi peserta."
       >
         <Button asChild>
           <Link href="/admin/kelas/baru">Buat kelas</Link>
         </Button>
       </AdminPageHeading>
+      <TableFilters
+        action="/admin/kelas"
+        query={q}
+        placeholder="Judul kelas atau kategori"
+        filters={[
+          {
+            name: "status",
+            label: "Publikasi",
+            value: status,
+            options: [
+              { value: "all", label: "Semua status" },
+              { value: "published", label: "Terbit" },
+              { value: "draft", label: "Draf" },
+            ],
+          },
+        ]}
+      />
       {courses.length ? (
         <div className="overflow-hidden rounded-xl border">
           <Table>
@@ -46,6 +96,7 @@ export default async function AdminCoursesPage() {
               <TableRow>
                 <TableHead>Kelas</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Harga</TableHead>
                 <TableHead>Modul</TableHead>
                 <TableHead>Peserta</TableHead>
                 <TableHead className="text-right">Tindakan</TableHead>
@@ -71,6 +122,15 @@ export default async function AdminCoursesPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="tabular-nums">
+                    {course.price === 0
+                      ? "Gratis"
+                      : new Intl.NumberFormat("id-ID", {
+                          style: "currency",
+                          currency: "IDR",
+                          maximumFractionDigits: 0,
+                        }).format(course.price)}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
                     {course._count.lessons}
                   </TableCell>
                   <TableCell className="tabular-nums">
@@ -78,6 +138,9 @@ export default async function AdminCoursesPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/belajar/${course.slug}`}>Buka kelas</Link>
+                      </Button>
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/admin/kelas/${course.id}`}>Edit</Link>
                       </Button>
@@ -102,7 +165,11 @@ export default async function AdminCoursesPage() {
         </div>
       ) : (
         <div className="rounded-xl border border-dashed px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">Belum ada kelas</h2>
+          <h2 className="text-lg font-semibold">
+            {q || status !== "all"
+              ? "Tidak ada kelas yang cocok"
+              : "Belum ada kelas"}
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Buat kelas pertama, lalu tambahkan modul video dan evaluasinya.
           </p>
@@ -111,6 +178,12 @@ export default async function AdminCoursesPage() {
           </Button>
         </div>
       )}
+      <TablePagination
+        page={page}
+        total={total}
+        path="/admin/kelas"
+        query={{ q, status }}
+      />
     </>
   );
 }

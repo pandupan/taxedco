@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test-fixtures";
 
 async function signOut(page: Page) {
   await page.getByRole("button", { name: "Buka menu akun" }).click();
@@ -153,9 +153,9 @@ test("a new learner completes the gated course and receives an owner-only demo c
   await expect(
     page.getByRole("heading", { name: "Sertifikat Penyelesaian", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByText("SERTIFIKAT DEMO", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("SERTIFIKAT DEMO", { exact: true })).toHaveCount(
+    0,
+  );
   await page.emulateMedia({ media: "print" });
   const certificatePdf = await page.pdf({
     path: ".local/qa/certificate.pdf",

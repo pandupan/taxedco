@@ -9,13 +9,17 @@ import { requireUser } from "@/lib/session";
 import { gradeQuiz, canTakePostTest } from "@/lib/learning-rules";
 import { actionError } from "@/lib/action-state";
 import { idSchema } from "@/lib/validation";
+import { hasCourseAccess } from "@/lib/access";
+import { canAccessCourse } from "@/lib/access-rules";
 
 export async function enroll(courseId: string): Promise<void> {
   const user = await requireUser();
   const course = await db.course.findUnique({
-    where: { id: idSchema.parse(courseId), published: true },
+    where: { id: idSchema.parse(courseId) },
   });
   if (!course) throw new Error("Kelas tidak tersedia.");
+  if (!(await hasCourseAccess(user, course)))
+    redirect(`/kelas/${course.slug}?akses=terkunci`);
   await db.enrollment.upsert({
     where: { userId_courseId: { userId: user.id, courseId } },
     create: { userId: user.id, courseId },
@@ -35,7 +39,9 @@ export async function completeLesson(
   const enrollment = await db.enrollment.findUnique({
     where: { userId_courseId: { userId: user.id, courseId } },
     include: {
-      course: { select: { slug: true } },
+      course: {
+        select: { id: true, slug: true, price: true, published: true },
+      },
       attempts: { include: { quiz: { select: { type: true } } } },
     },
   });
@@ -44,7 +50,12 @@ export async function completeLesson(
   });
   if (!enrollment || !lesson)
     throw new Error("Materi tidak tersedia untuk akun ini.");
-  if (!enrollment.attempts.some((attempt) => attempt.quiz.type === "PRE")) {
+  if (!(await hasCourseAccess(user, enrollment.course)))
+    redirect(`/kelas/${enrollment.course.slug}?akses=terkunci`);
+  if (
+    !["ADMIN", "SUPER_ADMIN"].includes(user.role) &&
+    !enrollment.attempts.some((attempt) => attempt.quiz.type === "PRE")
+  ) {
     redirect(`/belajar/${enrollment.course.slug}?tes=pre`);
   }
   await db.lessonProgress.upsert({
@@ -81,6 +92,30 @@ export async function submitQuiz(
           include: { questions: true, course: { include: { lessons: true } } },
         });
         if (!quiz) return { error: "Tes tidak ditemukan." };
+        const currentUser = await tx.user.findUnique({
+          where: { id: user.id },
+          select: { id: true, role: true, isActive: true },
+        });
+        if (!currentUser || !currentUser.isActive)
+          return { error: "Akun ini tidak dapat mengikuti tes." };
+        const grants = await tx.accessGrant.findMany({
+          where: {
+            userId: user.id,
+            revokedAt: null,
+            OR: [{ courseId: quiz.courseId }, { courseId: null }],
+          },
+          select: {
+            courseId: true,
+            startsAt: true,
+            expiresAt: true,
+            revokedAt: true,
+          },
+        });
+        if (!canAccessCourse(currentUser, quiz.course, grants))
+          return {
+            error:
+              "Akses kelas telah berakhir. Beli kelas atau aktifkan Premium untuk melanjutkan.",
+          };
         const enrollment = await tx.enrollment.findUnique({
           where: {
             userId_courseId: { userId: user.id, courseId: quiz.courseId },

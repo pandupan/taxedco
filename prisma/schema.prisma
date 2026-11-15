@@ -13,21 +13,24 @@ enum QuizType {
 }
 
 model User {
-  id            String       @id
+  id            String        @id
   name          String
-  email         String       @unique
-  emailVerified Boolean      @default(false)
+  email         String        @unique
+  emailVerified Boolean       @default(false)
   image         String?
-  role          String       @default("USER")
-  phone         String       @default("")
-  company       String       @default("")
-  jobTitle      String       @default("")
-  bio           String       @default("")
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  role          String        @default("USER")
+  isActive      Boolean       @default(true)
+  phone         String        @default("")
+  company       String        @default("")
+  jobTitle      String        @default("")
+  bio           String        @default("")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
   sessions      Session[]
   accounts      Account[]
   enrollments   Enrollment[]
+  orders        Order[]
+  accessGrants  AccessGrant[]
 }
 
 model Session {
@@ -83,34 +86,39 @@ model RateLimit {
 }
 
 model Course {
-  id          String       @id @default(cuid())
-  slug        String       @unique
-  title       String
-  description String
-  category    String
-  level       String       @default("Perunggu")
-  image       String
-  duration    Int
-  published   Boolean      @default(false)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  lessons     Lesson[]
-  quizzes     Quiz[]
-  enrollments Enrollment[]
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  description  String
+  category     String
+  level        String        @default("Perunggu")
+  image        String
+  duration     Int
+  price        Int           @default(0)
+  published    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  lessons      Lesson[]
+  quizzes      Quiz[]
+  enrollments  Enrollment[]
+  orders       Order[]
+  accessGrants AccessGrant[]
 
   @@index([published, createdAt])
 }
 
 model Lesson {
-  id          String           @id @default(cuid())
-  courseId    String
-  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  title       String
-  description String
-  position    Int
-  duration    Int
-  videoUrl    String
-  progress    LessonProgress[]
+  id               String           @id @default(cuid())
+  courseId         String
+  course           Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title            String
+  description      String
+  position         Int
+  duration         Int
+  videoUrl         String
+  documentPublicId String?
+  documentName     String?
+  progress         LessonProgress[]
 
   @@index([courseId, position])
 }
@@ -205,4 +213,56 @@ model Article {
   updatedAt DateTime @updatedAt
 
   @@index([published, createdAt])
+}
+
+model PremiumPlan {
+  id        String   @id
+  name      String
+  months    Int      @unique
+  price     Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Order {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind            String
+  courseId        String?
+  course          Course?      @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  planId          String?
+  plan            PremiumPlan? @relation(fields: [planId], references: [id], onDelete: Restrict)
+  amount          Int
+  months          Int?
+  status          String       @default("PENDING")
+  snapToken       String?
+  snapRedirectUrl String?
+  paymentType     String?
+  transactionId   String?
+  paidAt          DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  grant           AccessGrant?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model AccessGrant {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String?
+  course    Course?   @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  orderId   String    @unique
+  order     Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  startsAt  DateTime  @default(now())
+  expiresAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, courseId, expiresAt])
 }

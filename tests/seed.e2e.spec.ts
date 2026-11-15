@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { promisify } from "node:util";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test-fixtures";
 
 const execute = promisify(execFile);
 const projectRequire = createRequire(path.resolve("package.json"));

@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { APIError } from "better-auth/api";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { PRIMARY_SUPER_ADMIN_EMAIL, resolveRole } from "@/lib/roles";
 
 export const googleEnabled = Boolean(
   process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
@@ -26,6 +27,7 @@ export const auth = betterAuth({
           clientId: process.env.AUTH_GOOGLE_ID!,
           clientSecret: process.env.AUTH_GOOGLE_SECRET!,
           scope: ["openid", "email", "profile"],
+          requireEmailVerification: true,
         },
       }
     : {},
@@ -38,12 +40,41 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
+          if (
+            user.email.toLowerCase() === PRIMARY_SUPER_ADMIN_EMAIL &&
+            !user.emailVerified
+          )
+            throw new APIError("BAD_REQUEST", {
+              message:
+                "Gunakan Google untuk memverifikasi akun pemilik Taxedco.",
+            });
           const name = z.string().trim().min(2).max(100).safeParse(user.name);
           if (!name.success)
             throw new APIError("BAD_REQUEST", {
               message: "Nama harus berisi 2 sampai 100 karakter.",
             });
-          return { data: { ...user, name: name.data } };
+          return {
+            data: {
+              ...user,
+              name: name.data,
+              role: resolveRole({ ...user, role: "USER" }),
+            },
+          };
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (session) => {
+          const user = await db.user.findUnique({
+            where: { id: session.userId },
+            select: { isActive: true },
+          });
+          if (!user?.isActive)
+            throw new APIError("FORBIDDEN", {
+              message: "Akun dinonaktifkan. Hubungi administrator.",
+            });
+          return { data: session };
         },
       },
     },

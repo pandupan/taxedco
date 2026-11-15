@@ -13,6 +13,7 @@ export type CourseSummary = {
   level: string;
   image: string;
   duration: number;
+  price?: number;
   lessons: { id: string }[];
 };
 
@@ -40,7 +41,15 @@ export function CourseCard({ course }: { course: CourseSummary }) {
       <CardContent className="flex flex-1 flex-col p-5">
         <div className="mb-3 flex items-center justify-between gap-2 text-xs">
           <span className="font-medium text-primary">{course.category}</span>
-          <span className="text-muted-foreground">Materi contoh</span>
+          <span className="text-muted-foreground">
+            {course.price
+              ? new Intl.NumberFormat("id-ID", {
+                  style: "currency",
+                  currency: "IDR",
+                  maximumFractionDigits: 0,
+                }).format(course.price)
+              : "Gratis"}
+          </span>
         </div>
         <h3 className="text-lg font-semibold leading-snug tracking-tight">
           <Link href={`/kelas/${course.slug}`} className="hover:text-primary">

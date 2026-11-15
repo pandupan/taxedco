@@ -231,7 +231,8 @@ export function QuizEditor({
         <CardTitle>Pre-test & post-test</CardTitle>
         <p className="text-sm leading-6 text-muted-foreground">
           Pre-test memetakan pengetahuan awal. Post-test terbuka setelah seluruh
-          modul selesai dan memerlukan nilai minimal 70 untuk sertifikat demo.
+          modul selesai dan memerlukan nilai minimal 70 untuk memperoleh
+          sertifikat.
         </p>
       </CardHeader>
       <CardContent>

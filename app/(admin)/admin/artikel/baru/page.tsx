@@ -13,7 +13,7 @@ export default async function NewArticlePage() {
     <>
       <AdminPageHeading
         title="Buat artikel"
-        description="Tambahkan bacaan contoh. Teks akan ditampilkan sebagai paragraf biasa tanpa HTML."
+        description="Tambahkan bacaan edukasi perpajakan untuk pembaca Taxedco."
       >
         <Button asChild variant="outline">
           <Link href="/admin/artikel">Kembali ke daftar</Link>

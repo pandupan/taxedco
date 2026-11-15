@@ -20,7 +20,7 @@ Design Read: professional tax learning portal, approachable corporate editorial 
 - Home: asymmetric editorial hero with a business photograph, comparable course cards, a text-led learning sequence, editorial article rows, and consultation handoff. The varied structures follow content needs. Topic filters live in the catalog to keep the homepage focused.
 - Course cards are uniform because learners compare the same facts: topic, title, module count, and duration. Article rows are compact to support scanning rather than mimicking course cards.
 - Course detail separates curriculum and context from one enrollment action. Course counts and durations come from stored records; they are never promotional estimates.
-- The header exposes a small real navigation set; the mobile sheet carries the same destinations. Footer focuses on learning, company access, and prototype notices.
+- The header exposes a small real navigation set; the mobile sheet carries the same destinations. Footer focuses on learning, Premium access, and account support within this website.
 - Photos show business and collaboration rather than invented instructors or endorsements. The hero reserves an aspect ratio and loads with priority; other media reserves dimensions and loads normally.
 - A dark scrim only behind the hero photo caption keeps white text legible across photograph variations; it is not a brand gradient.
 - The three learning rows mirror the requested pre-test, modules, and post-test workflow. Their ordered list explains real dependencies instead of serving as promotional feature cards.
@@ -33,12 +33,23 @@ Design Read: professional tax learning portal, approachable corporate editorial 
 - Arrows indicate navigation to another page or external company website; omit them from routine form actions.
 - Motion is limited to hover/focus feedback and small thumbnail scale changes, disabled under reduced-motion preference. No scroll choreography.
 - All enabled controls need visible focus, pointer affordance, adequate touch area, accessible names, and real destinations/actions. Theme is a working toggle, not a static appearance control.
-- Global search is labelled **Pencarian contoh**. Its local suggestions navigate to existing pages; an external regulation index is outside this milestone.
+- Global search helps learners find stored classes and articles. Suggestions navigate to existing pages.
 - Form submissions show pending and validation/error feedback. Data surfaces include loading, empty, and error handling. Keep placeholders visibly identified and avoid fabricated testimonial/statistic sections.
 
 ## Content
 
-Use Indonesian navigation and task-specific actions: “Temukan kelas Anda”, “Mulai belajar”, “Simpan profil”. User requested dummy material; label it “Materi contoh”. Lorem ipsum is acceptable in stored sample descriptions/articles. Never present draft tax material, example questions, or MVP certificates as professional credentials or official advice.
+Use Indonesian navigation and task-specific actions: “Temukan kelas Anda”, “Mulai belajar”, “Simpan profil”. Present Taxedco as a working learning service without MVP, prototype, demo or sample narration in the product UI. Certificates record learning completion and do not claim professional accreditation. Sandbox labels appear only where necessary to explain test payments honestly.
+
+## Administration and paid access
+
+Admin Design Read: data workspace for Taxedco operators, a compact sidebar and table language, **ENERGY 1 / RHYTHM 1 / MOTION 1**. The requested shadcn-admin reference informs workspace structure, while Taxedco retains its blue palette and Jakarta typography.
+
+- A persistent sidebar groups content, participants, transactions and pricing so operators can move between daily tasks without the public-site shell.
+- Tables use filters, status text and row actions because operators compare and edit records; badges encode stored account/payment states rather than decoration.
+- Dashboard totals come from the database. Do not add synthetic revenue charts, growth percentages or visitor counts.
+- Profile editing uses labelled dialogs; administrator promotion is a separate super-admin operation to keep privilege changes explicit.
+- Premium durations are 1, 3, 6 and 12 calendar months; class purchases are permanent. Display expiry and price beside the action that needs them.
+- PDF modules open in a labelled dialog only when a document is attached. Signed temporary delivery follows the same entitlement checks as lessons.
 
 The wordmark currently uses plain brand text; it does not invent a replacement company logo. Initials provide the avatar fallback until a user supplies a profile image. Photo sources and usage notes belong in the asset manifest.
 

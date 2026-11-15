@@ -17,6 +17,7 @@ import {
   Sun,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { isAdmin } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -61,6 +62,7 @@ type HeaderUser = {
 const navigation = [
   { href: "/", label: "Beranda" },
   { href: "/kelas", label: "Kelas belajar" },
+  { href: "/premium", label: "Premium" },
   { href: "/insight", label: "Insight" },
   { href: "/tentang", label: "Tentang Taxedco" },
 ];
@@ -86,7 +88,7 @@ const searchSuggestions = [
   },
   {
     title: "Catatan dan perspektif perpajakan",
-    description: "Bacaan pilihan · Materi contoh",
+    description: "Bacaan pilihan perpajakan",
     type: "Insight",
     href: "/insight",
   },
@@ -246,7 +248,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                       Pengaturan profil
                     </Link>
                   </DropdownMenuItem>
-                  {user.role === "ADMIN" && (
+                  {isAdmin(user) && (
                     <DropdownMenuItem asChild>
                       <Link href="/admin">
                         <BookOpen aria-hidden="true" />
@@ -346,7 +348,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
           <DialogHeader className="px-6 pb-4 pt-6 text-left">
             <DialogTitle>Temukan topik belajar Anda</DialogTitle>
             <DialogDescription>
-              Pencarian contoh dari konten MVP. Indeks peraturan belum tersedia.
+              Cari kelas, bacaan, dan halaman untuk melanjutkan belajar.
             </DialogDescription>
           </DialogHeader>
           <Command className="rounded-none">
@@ -376,7 +378,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
             </div>
             <CommandList className="max-h-80">
               <CommandEmpty>
-                Belum ada contoh yang cocok. Coba kata “pajak” atau “kelas”.
+                Belum ada hasil yang cocok. Coba kata “pajak” atau “kelas”.
               </CommandEmpty>
               <CommandGroup heading="Saran konten">
                 {searchSuggestions

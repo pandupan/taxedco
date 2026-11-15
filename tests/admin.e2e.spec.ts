@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test-fixtures";
 
 async function signInAdmin(page: Page) {
   const email = process.env.DEMO_ADMIN_EMAIL;
@@ -62,7 +62,9 @@ async function removeRecord(
 
 async function openModules(page: Page, courseId: string) {
   await page.goto(`/admin/kelas/${courseId}`);
-  await page.getByRole("tab", { name: "Modul video", exact: true }).click();
+  await page
+    .getByRole("tab", { name: "Modul video & PDF", exact: true })
+    .click();
 }
 
 async function createLesson(page: Page, title: string, position: number) {
@@ -76,7 +78,7 @@ async function createLesson(page: Page, title: string, position: number) {
   await page.getByLabel("Urutan modul", { exact: true }).fill(String(position));
   await page.getByLabel("Durasi (menit)", { exact: true }).fill("12");
   await page
-    .getByLabel("Alamat video", { exact: true })
+    .getByLabel("Alamat video (opsional)", { exact: true })
     .fill("/assets/videos/learning-demo.mp4");
   await page
     .getByRole("button", { name: "Tambahkan modul", exact: true })
@@ -161,7 +163,7 @@ test("admin mengelola draf, video, tes, publikasi, dan arsip kelas", async ({
     await createLesson(page, lessonTitle, 1);
 
     await page
-      .getByLabel("Alamat video", { exact: true })
+      .getByLabel("Alamat video (opsional)", { exact: true })
       .fill("https://www.youtube.com/watch?v=yyKdTxqHKMc");
     await page
       .getByRole("button", { name: "Simpan modul", exact: true })
@@ -170,9 +172,9 @@ test("admin mengelola draf, video, tes, publikasi, dan arsip kelas", async ({
       "Modul berhasil disimpan.",
     );
     await openModules(page, courseId);
-    await expect(page.getByLabel("Alamat video", { exact: true })).toHaveValue(
-      "https://www.youtube.com/watch?v=yyKdTxqHKMc",
-    );
+    await expect(
+      page.getByLabel("Alamat video (opsional)", { exact: true }),
+    ).toHaveValue("https://www.youtube.com/watch?v=yyKdTxqHKMc");
 
     await createLesson(page, disposableLessonTitle, 2);
     await page.getByRole("button", { name: "Hapus", exact: true }).click();

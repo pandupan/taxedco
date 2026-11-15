@@ -1,5 +1,5 @@
 import { mkdir } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test-fixtures";
 
 const courseTitles = [
   "Dasar Perpajakan untuk Langkah Pertama Anda",
@@ -87,7 +87,13 @@ test("home leads to all seeded classes and real category results", async ({
       page.getByRole("heading", { level: 1, name: title, exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Mulai belajar", exact: true }),
+      page.getByRole("button", {
+        name:
+          title === "Dasar Perpajakan untuk Langkah Pertama Anda"
+            ? "Mulai belajar"
+            : "Beli kelas ini",
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Pre-test", exact: true }),
@@ -169,8 +175,9 @@ test("requested home simplification preserves navigation and catalog filters", a
   await expect(
     page
       .getByRole("contentinfo")
-      .getByRole("link", { name: "Website perusahaan", exact: true }),
+      .getByRole("link", { name: "Paket Premium", exact: true }),
   ).toBeVisible();
+  await expect(page.locator('a[href^="https://taxedco.com"]')).toHaveCount(0);
 
   await header
     .getByRole("link", { name: "Kelas belajar", exact: true })
@@ -213,7 +220,7 @@ test("insight navigation opens a complete article and returns to the catalog", a
   ).toBeVisible();
   await expect(
     page.getByText("Catatan konten MVP", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(page.locator("main article img")).toBeVisible();
   await page
     .getByRole("link", { name: "Lanjut ke katalog kelas", exact: true })
@@ -232,14 +239,14 @@ test("search supports shortcut, categories, empty results, escape and navigation
   await expect(dialog).toBeVisible();
   await expect(
     dialog.getByText(
-      "Pencarian contoh dari konten MVP. Indeks peraturan belum tersedia.",
+      "Cari kelas, bacaan, dan halaman untuk melanjutkan belajar.",
     ),
   ).toBeVisible();
   const search = dialog.getByRole("combobox");
 
   await search.fill("tidak-ada-topik-ini-98651");
   await expect(
-    dialog.getByText("Belum ada contoh yang cocok.", { exact: false }),
+    dialog.getByText("Belum ada hasil yang cocok.", { exact: false }),
   ).toBeVisible();
   await search.fill("");
   await dialog.getByRole("button", { name: "Insight", exact: true }).click();

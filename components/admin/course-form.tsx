@@ -29,6 +29,7 @@ type CourseValue = {
   level: string;
   image: string;
   duration: number;
+  price: number;
   published: boolean;
 };
 
@@ -51,6 +52,7 @@ export function CourseForm({ course }: { course?: CourseValue }) {
     description: course?.description ?? "",
     category: course?.category ?? categories[0],
     duration: String(course?.duration ?? 60),
+    price: String(course?.price ?? 0),
     published: course?.published ?? false,
   });
 
@@ -159,6 +161,27 @@ export function CourseForm({ course }: { course?: CourseValue }) {
           <div className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
             Tingkat pembelajaran:{" "}
             <span className="font-medium text-foreground">Perunggu</span>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="course-price">Harga kelas (Rp)</Label>
+            <Input
+              id="course-price"
+              name="price"
+              type="number"
+              min={0}
+              max={100000000}
+              step={1}
+              required
+              value={values.price}
+              onChange={(event) =>
+                setValues({ ...values, price: event.target.value })
+              }
+              aria-describedby="course-price-help"
+            />
+            <p id="course-price-help" className="text-xs text-muted-foreground">
+              Isi 0 untuk kelas gratis. Pembelian kelas memberi akses tanpa
+              batas waktu; pelanggan Premium aktif juga dapat mengaksesnya.
+            </p>
           </div>
         </CardContent>
       </Card>

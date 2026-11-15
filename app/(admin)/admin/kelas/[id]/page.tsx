@@ -44,6 +44,7 @@ export default async function EditCoursePage({
     level: course.level,
     image: course.image,
     duration: course.duration,
+    price: course.price,
     published: course.published,
   };
 
@@ -70,6 +71,9 @@ export default async function EditCoursePage({
           <Badge variant={course.published ? "secondary" : "outline"}>
             {course.published ? "Terbit" : "Draf"}
           </Badge>
+          <Button asChild>
+            <Link href={`/belajar/${course.slug}`}>Buka ruang belajar</Link>
+          </Button>
           {course.published && (
             <Button asChild variant="outline">
               <Link href={`/kelas/${course.slug}`}>Lihat kelas</Link>
@@ -81,16 +85,16 @@ export default async function EditCoursePage({
         </div>
       </AdminPageHeading>
       <Tabs defaultValue="info" className="gap-7">
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="info">Informasi</TabsTrigger>
-          <TabsTrigger value="lessons">Modul video</TabsTrigger>
+          <TabsTrigger value="lessons">Modul video & PDF</TabsTrigger>
           <TabsTrigger value="quizzes">Pre/post-test</TabsTrigger>
         </TabsList>
         <TabsContent value="info">
           <CourseForm course={courseValue} />
         </TabsContent>
         <TabsContent value="lessons">
-          <h2 className="sr-only">Kelola modul video</h2>
+          <h2 className="sr-only">Kelola modul pembelajaran</h2>
           <LessonManager
             courseId={course.id}
             structureLocked={course._count.enrollments > 0}
@@ -101,6 +105,8 @@ export default async function EditCoursePage({
               position: lesson.position,
               duration: lesson.duration,
               videoUrl: lesson.videoUrl,
+              documentPublicId: lesson.documentPublicId,
+              documentName: lesson.documentName,
               used: course._count.enrollments > 0,
             }))}
           />

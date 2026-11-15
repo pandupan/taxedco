@@ -5,6 +5,10 @@ import { requireAdmin } from "@/lib/session";
 import { deleteArticle } from "@/lib/actions/admin";
 import { AdminPageHeading } from "@/components/admin/page-heading";
 import { DeleteButton } from "@/components/admin/delete-button";
+import {
+  TableFilters,
+  TablePagination,
+} from "@/components/admin/table-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,9 +23,38 @@ import {
 
 export const metadata: Metadata = { title: "Kelola artikel" };
 
-export default async function AdminArticlesPage() {
+export default async function AdminArticlesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string; page?: string }>;
+}) {
   await requireAdmin();
+  const search = await searchParams;
+  const q = typeof search.q === "string" ? search.q.trim().slice(0, 100) : "";
+  const status = ["published", "draft"].includes(search.status ?? "")
+    ? search.status!
+    : "all";
+  const where = {
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" as const } },
+            { category: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+    ...(status !== "all" ? { published: status === "published" } : {}),
+  };
+  const total = await db.article.count({ where });
+  const requested = Number(search.page);
+  const page = Math.min(
+    Math.max(1, Math.ceil(total / 20)),
+    Number.isSafeInteger(requested) && requested > 0 ? requested : 1,
+  );
   const articles = await db.article.findMany({
+    where,
+    take: 20,
+    skip: (page - 1) * 20,
     orderBy: { updatedAt: "desc" },
   });
 
@@ -35,6 +68,23 @@ export default async function AdminArticlesPage() {
           <Link href="/admin/artikel/baru">Buat artikel</Link>
         </Button>
       </AdminPageHeading>
+      <TableFilters
+        action="/admin/artikel"
+        query={q}
+        placeholder="Judul artikel atau kategori"
+        filters={[
+          {
+            name: "status",
+            label: "Publikasi",
+            value: status,
+            options: [
+              { value: "all", label: "Semua status" },
+              { value: "published", label: "Terbit" },
+              { value: "draft", label: "Draf" },
+            ],
+          },
+        ]}
+      />
       {articles.length ? (
         <div className="overflow-hidden rounded-xl border">
           <Table>
@@ -97,7 +147,11 @@ export default async function AdminArticlesPage() {
         </div>
       ) : (
         <div className="rounded-xl border border-dashed px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">Belum ada artikel</h2>
+          <h2 className="text-lg font-semibold">
+            {q || status !== "all"
+              ? "Tidak ada artikel yang cocok"
+              : "Belum ada artikel"}
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Siapkan bacaan pertama untuk menemani pembelajaran peserta.
           </p>
@@ -106,6 +160,12 @@ export default async function AdminArticlesPage() {
           </Button>
         </div>
       )}
+      <TablePagination
+        page={page}
+        total={total}
+        path="/admin/artikel"
+        query={{ q, status }}
+      />
     </>
   );
 }

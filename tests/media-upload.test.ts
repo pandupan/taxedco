@@ -269,3 +269,63 @@ test("a video larger than the Vercel request limit can finalize while actual vid
   );
   assert.equal("status" in oversized && oversized.status, 413);
 });
+
+test("PDF upload tickets require an owned raw authenticated document and enforce actual size", () => {
+  const documentTicket: MediaTicket = {
+    ...ticketPayload,
+    kind: "document",
+    publicId: `${publicId.replace("avatar/", "document/")}.pdf`,
+  };
+  const ticket = createMediaTicket(documentTicket, secret, now);
+  assert.equal(
+    verifyMediaTicket(ticket, secret, input.userId, now)?.kind,
+    "document",
+  );
+  assert.equal(isOwnedMediaId("document", documentTicket.publicId), true);
+  assert.equal(
+    isOwnedMediaId(
+      "document",
+      documentTicket.publicId.replace(".pdf", ".html"),
+    ),
+    false,
+  );
+  assert.equal(
+    validateDeclaredMedia("document", 10 * 1024 * 1024, "application/pdf"),
+    null,
+  );
+  assert.equal(
+    validateDeclaredMedia("document", 10 * 1024 * 1024 + 1, "application/pdf")
+      ?.status,
+    413,
+  );
+  assert.equal(
+    validateDeclaredMedia("document", 500, "text/html")?.status,
+    400,
+  );
+  const url = `https://res.cloudinary.com/dnfj9dlxr/raw/authenticated/v1/${documentTicket.publicId}`;
+  const stored = {
+    public_id: documentTicket.publicId,
+    resource_type: "raw",
+    type: "authenticated",
+    bytes: 5000,
+    secure_url: url,
+  };
+  assert.deepEqual(inspectCompletedMedia(documentTicket, stored, "dnfj9dlxr"), {
+    url,
+  });
+  for (const changed of [
+    { type: "upload" },
+    { resource_type: "image" },
+    { format: "html" },
+    { bytes: 10 * 1024 * 1024 + 1 },
+  ]) {
+    assert.ok(
+      "error" in
+        inspectCompletedMedia(
+          documentTicket,
+          { ...stored, ...changed },
+          "dnfj9dlxr",
+        ),
+    );
+  }
+});

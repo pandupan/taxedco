@@ -19,11 +19,16 @@ export function MediaUpload({
   kind,
   value,
   onChange,
+  onUploaded,
   disabled = false,
 }: {
-  kind: "avatar" | "image" | "video";
+  kind: "avatar" | "image" | "video" | "document";
   value: string;
   onChange: (url: string) => void;
+  onUploaded?: (media: {
+    publicId?: string;
+    originalFilename?: string;
+  }) => void;
   disabled?: boolean;
 }) {
   const id = useId();
@@ -45,22 +50,31 @@ export function MediaUpload({
   async function upload(file: File | undefined) {
     if (!file) return;
     setError("");
-    const maxSize = (kind === "video" ? 25 : 5) * 1024 * 1024;
+    const maxSize =
+      (kind === "video" ? 25 : kind === "document" ? 10 : 5) * 1024 * 1024;
     if (file.size > maxSize) {
       setError(
-        kind === "video" ? "Video maksimal 25 MB." : "Gambar maksimal 5 MB.",
+        kind === "video"
+          ? "Video maksimal 25 MB."
+          : kind === "document"
+            ? "PDF maksimal 10 MB."
+            : "Gambar maksimal 5 MB.",
       );
       return;
     }
     const acceptedTypes =
-      kind === "video"
-        ? ["video/mp4", "video/webm"]
-        : ["image/jpeg", "image/png", "image/webp"];
+      kind === "document"
+        ? ["application/pdf"]
+        : kind === "video"
+          ? ["video/mp4", "video/webm"]
+          : ["image/jpeg", "image/png", "image/webp"];
     if (!file.size || !acceptedTypes.includes(file.type)) {
       setError(
-        kind === "video"
-          ? "Pilih video MP4 atau WebM yang tidak kosong."
-          : "Pilih gambar JPG, PNG, atau WebP yang tidak kosong.",
+        kind === "document"
+          ? "Pilih file PDF yang tidak kosong."
+          : kind === "video"
+            ? "Pilih video MP4 atau WebM yang tidak kosong."
+            : "Pilih gambar JPG, PNG, atau WebP yang tidak kosong.",
       );
       return;
     }
@@ -105,6 +119,10 @@ export function MediaUpload({
       if (!response.ok || typeof data.url !== "string")
         throw new Error(data.error || "Unggahan belum berhasil.");
       onChange(data.url);
+      onUploaded?.({
+        publicId: data.publicId,
+        originalFilename: data.originalFilename,
+      });
     } catch (error) {
       setError(
         error instanceof TypeError || error instanceof SyntaxError
@@ -124,9 +142,11 @@ export function MediaUpload({
       <FieldLabel htmlFor={id}>
         {kind === "avatar"
           ? "Unggah foto profil"
-          : kind === "video"
-            ? "Unggah video"
-            : "Unggah gambar"}
+          : kind === "document"
+            ? "Unggah modul PDF"
+            : kind === "video"
+              ? "Unggah video"
+              : "Unggah gambar"}
       </FieldLabel>
       <div className="flex flex-wrap items-center gap-3">
         <Input
@@ -135,9 +155,11 @@ export function MediaUpload({
           type="file"
           className="max-w-sm"
           accept={
-            kind === "video"
-              ? "video/mp4,video/webm"
-              : "image/jpeg,image/png,image/webp"
+            kind === "document"
+              ? "application/pdf,.pdf"
+              : kind === "video"
+                ? "video/mp4,video/webm"
+                : "image/jpeg,image/png,image/webp"
           }
           disabled={disabled || !enabled || pending}
           onChange={(event) => upload(event.target.files?.[0])}
@@ -166,9 +188,11 @@ export function MediaUpload({
         {enabled === null
           ? "Memeriksa ketersediaan unggahan..."
           : enabled
-            ? kind === "video"
-              ? "MP4/WebM, maksimal 25 MB."
-              : "JPG, PNG, atau WebP. Maksimal 5 MB."
+            ? kind === "document"
+              ? "PDF, maksimal 10 MB. Akses mengikuti izin kelas."
+              : kind === "video"
+                ? "MP4/WebM, maksimal 25 MB."
+                : "JPG, PNG, atau WebP. Maksimal 5 MB."
             : "Unggahan belum tersedia. Penyimpanan perlu disiapkan oleh administrator."}
       </FieldDescription>
       {error && (

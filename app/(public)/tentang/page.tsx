@@ -27,9 +27,9 @@ export default function AboutPage() {
             berlatih, dan menyimpan perjalanan belajar.
           </p>
           <p className="mt-4 leading-8 text-muted-foreground">
-            Versi MVP ini menghadirkan alur dari pre-test, video modul, hingga
-            post-test dan sertifikat contoh. Konten akan dikembangkan dan
-            ditinjau sebelum digunakan sebagai materi pembelajaran resmi.
+            Mulai dari pre-test, pelajari materi video dan modul, lalu ukur
+            perkembangan melalui post-test. Setiap langkah tersimpan sehingga
+            Anda dapat melanjutkan belajar sesuai waktu yang tersedia.
           </p>
           <Button asChild className="mt-7">
             <Link href="/kelas">Lihat ruang belajar</Link>
@@ -58,21 +58,9 @@ export default function AboutPage() {
               sehingga pembelajaran dapat dilanjutkan kembali.
             </p>
             <p>
-              Admin mengelola kelas, materi video, dan artikel. Pengaturan
-              profil membantu peserta melengkapi identitas yang digunakan pada
-              sertifikat belajar.
-            </p>
-            <p className="text-sm">
-              Untuk informasi perusahaan dan layanan konsultasi, kunjungi{" "}
-              <a
-                href="https://taxedco.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-primary underline underline-offset-4"
-              >
-                website Taxedco
-              </a>
-              .
+              Pilih kelas yang sesuai kebutuhan atau gunakan Premium untuk
+              mempelajari seluruh materi selama masa aktif paket. Pencapaian
+              belajar tetap tersimpan dalam dashboard pribadi Anda.
             </p>
           </div>
         </div>

@@ -21,9 +21,6 @@ export default async function CertificatesPage() {
         Hasil dari setiap langkah belajar Anda. Sertifikat tersedia setelah
         seluruh materi selesai dan post-test lulus.
       </p>
-      <p className="mt-4 text-xs font-medium text-primary">
-        Sertifikat demo, bukan bukti kompetensi atau sertifikasi profesi.
-      </p>
       {certificates.length ? (
         <div className="mt-8 space-y-4">
           {certificates.map((certificate) => (
@@ -66,7 +63,7 @@ export default async function CertificatesPage() {
           </h2>
           <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
             Selesaikan seluruh materi dan raih nilai post-test minimal 70 untuk
-            memperoleh sertifikat demo.
+            memperoleh sertifikat penyelesaian.
           </p>
           <Button className="mt-5" asChild>
             <Link href="/dashboard/kelas">Buka kelas saya</Link>

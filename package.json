@@ -11,7 +11,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "test": "tsx --test tests/learning-rules.test.ts tests/media-upload.test.ts && node --test components/learning/video-url.test.mjs",
+    "test": "tsx --test tests/*.test.ts && node --test components/learning/video-url.test.mjs",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"
   },

@@ -1,24 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { type ActionState, actionError } from "@/lib/action-state";
-import { imageSchema, validationMessage } from "@/lib/validation";
-
-const profileSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  phone: z
-    .string()
-    .trim()
-    .max(30)
-    .regex(/^[+\d\s()-]*$/, "Nomor telepon tidak valid."),
-  company: z.string().trim().max(120),
-  jobTitle: z.string().trim().max(120),
-  bio: z.string().trim().max(1000),
-  image: z.union([z.literal(""), imageSchema]).optional(),
-});
+import { profileSchema, validationMessage } from "@/lib/validation";
 
 export async function updateProfile(
   _previous: ActionState | null,

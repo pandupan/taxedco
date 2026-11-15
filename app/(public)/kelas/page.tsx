@@ -41,10 +41,6 @@ export default async function CoursesPage({
             Dari konsep dasar hingga kebutuhan bisnis. Ikuti video, kerjakan
             latihan, dan lihat perkembangan pemahaman Anda.
           </p>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Materi dan sertifikat pada versi MVP ini adalah contoh untuk
-            pengujian.
-          </p>
         </div>
       </section>
       <section className="container-page section-space">

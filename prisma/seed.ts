@@ -9,8 +9,6 @@ config({ path: ".env.local", quiet: true });
 const db = new PrismaClient({
   adapter: new PrismaNeon({ connectionString: process.env.DATABASE_URL! }),
 });
-const lorem =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Materi ini merupakan konten contoh untuk demonstrasi alur pembelajaran Taxedco.";
 const videoUrl = "/assets/videos/learning-demo.mp4";
 
 const courses = [
@@ -20,6 +18,9 @@ const courses = [
     category: "Dasar Perpajakan",
     image: "/assets/images/course-tax.webp",
     duration: 45,
+    price: 0,
+    description:
+      "Bangun fondasi perpajakan melalui pengenalan istilah, pencatatan, dan penelusuran dokumen transaksi. Ikuti materi secara berurutan dan ukur pemahaman Anda melalui pre-test serta post-test.",
     lessons: [
       "Mengenal perpajakan dan istilah dasarnya",
       "Menyiapkan dokumen dan pencatatan",
@@ -32,6 +33,9 @@ const courses = [
     category: "Pajak Penghasilan",
     image: "/assets/images/course-income.webp",
     duration: 48,
+    price: 149000,
+    description:
+      "Kenali konsep pajak penghasilan dan komponen dokumen yang berkaitan dengan penghasilan karyawan. Susun pemahaman dasar sebelum melanjutkan ke latihan administrasi yang lebih mendalam.",
     lessons: [
       "Gambaran umum pajak penghasilan",
       "Mengenal komponen penghasilan",
@@ -44,6 +48,9 @@ const courses = [
     category: "PPN",
     image: "/assets/images/course-vat.webp",
     duration: 42,
+    price: 149000,
+    description:
+      "Pelajari hubungan transaksi bisnis, faktur, dan alur administrasi PPN. Materi berfokus pada cara membaca dan menata dokumen agar pembelajaran perpajakan lebih terarah.",
     lessons: [
       "Mengenal transaksi dan faktur",
       "Alur administrasi dalam bisnis",
@@ -56,6 +63,9 @@ const courses = [
     category: "Pajak Bisnis",
     image: "/assets/images/course-business.webp",
     duration: 51,
+    price: 149000,
+    description:
+      "Mulai pencatatan usaha dengan memisahkan dokumen pribadi dan bisnis, mengenali bukti transaksi, serta membangun arsip yang mudah ditelusuri kembali.",
     lessons: [
       "Pencatatan sederhana untuk usaha",
       "Memisahkan dokumen pribadi dan usaha",
@@ -107,7 +117,7 @@ const questions = [
     answer: 1,
   },
   {
-    prompt: "Apa fungsi post-test pada kelas contoh ini?",
+    prompt: "Apa fungsi post-test pada kelas ini?",
     options: [
       "Mengganti identitas peserta",
       "Mengukur pemahaman setelah belajar",
@@ -182,13 +192,12 @@ async function main() {
     await db.course.create({
       data: {
         ...course,
-        description: lorem,
         level: "Perunggu",
         published: true,
         lessons: {
           create: lessons.map((title, i) => ({
             title,
-            description: lorem,
+            description: `${title}. Pelajari materi, catat istilah yang perlu ditinjau, dan hubungkan dengan dokumen transaksi yang Anda temui dalam aktivitas kerja.`,
             position: i + 1,
             duration: course.duration / 3,
             videoUrl,
@@ -235,14 +244,32 @@ async function main() {
       create: {
         ...article,
         excerpt:
-          "Artikel contoh Taxedco. Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-        content: `${lorem}\n\n${lorem}\n\n${lorem}`,
+          "Bangun kebiasaan belajar dan pencatatan yang membantu Anda memahami perpajakan secara bertahap.",
+        content:
+          "Pemahaman yang terarah dimulai dari kebiasaan kecil. Sisihkan waktu untuk membaca materi, menuliskan istilah yang belum dipahami, dan merangkum hubungan antardokumen.\n\nSimpan bukti transaksi secara teratur. Gunakan nama berkas yang konsisten dan pisahkan dokumen berdasarkan periode serta kebutuhan usaha agar mudah ditelusuri kembali.\n\nSaat mengikuti kelas, kerjakan pre-test sebagai titik awal. Pelajari materi secara berurutan, tinjau catatan Anda, lalu gunakan post-test untuk melihat bagian yang masih perlu dipelajari.",
         published: true,
       },
     });
   }
-  await seedDemoAccount("ADMIN", "Administrator Demo", "admin@taxedco.test");
-  await seedDemoAccount("USER", "Peserta Demo", "peserta@taxedco.test");
+  for (const [months, price] of [
+    [1, 99000],
+    [3, 249000],
+    [6, 449000],
+    [12, 799000],
+  ]) {
+    await db.premiumPlan.upsert({
+      where: { id: `premium-${months}` },
+      update: {},
+      create: {
+        id: `premium-${months}`,
+        name: `Premium ${months} bulan`,
+        months,
+        price,
+      },
+    });
+  }
+  await seedDemoAccount("ADMIN", "Administrator Taxedco", "admin@taxedco.test");
+  await seedDemoAccount("USER", "Peserta Taxedco", "peserta@taxedco.test");
   console.log(
     "Seed complete: 4 example courses, 3 articles, and 2 demo accounts. Local credentials are in .env.local.",
   );

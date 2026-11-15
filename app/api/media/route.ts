@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getCloudinary } from "@/lib/cloudinary";
+import { isAdmin, resolveRole } from "@/lib/roles";
 import {
   createMediaTicket,
   inspectCompletedMedia,
@@ -19,7 +20,7 @@ const requestSchema = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("sign"),
-      kind: z.enum(["avatar", "image", "video"]),
+      kind: z.enum(["avatar", "image", "video", "document"]),
       size: z.number(),
       contentType: z.string().max(100),
     })
@@ -52,7 +53,7 @@ async function consumeUploadSlot(userId: string, role: string) {
       data: { count: 0, lastRequest: now },
     }),
     db.rateLimit.updateMany({
-      where: { key, count: { lt: role === "ADMIN" ? 100 : 10 } },
+      where: { key, count: { lt: isAdmin({ role }) ? 100 : 10 } },
       data: { count: { increment: 1 } },
     }),
   ]);
@@ -74,13 +75,25 @@ export async function POST(request: Request) {
     )
   )
     return json({ error: "Permintaan tidak diizinkan." }, 403);
-  let user: { id: string; role: string } | null;
+  let user: {
+    id: string;
+    role: string;
+    isActive: boolean;
+    email: string;
+    emailVerified: boolean;
+  } | null;
   try {
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session) return json({ error: "Silakan masuk terlebih dahulu." }, 401);
     user = await db.user.findUnique({
       where: { id: session.user.id },
-      select: { id: true, role: true },
+      select: {
+        id: true,
+        role: true,
+        isActive: true,
+        email: true,
+        emailVerified: true,
+      },
     });
   } catch {
     console.error("Media upload authentication unavailable");
@@ -89,7 +102,8 @@ export async function POST(request: Request) {
       503,
     );
   }
-  if (!user) return json({ error: "Akses unggahan dibatasi." }, 403);
+  if (!user?.isActive) return json({ error: "Akses unggahan dibatasi." }, 403);
+  user.role = resolveRole(user);
   const cloudinary = getCloudinary();
   const ticketSecret = process.env.BETTER_AUTH_SECRET;
   if (!cloudinary || !ticketSecret)
@@ -139,7 +153,7 @@ export async function POST(request: Request) {
     if (!config.api_key || !config.api_secret || !config.cloud_name)
       return json({ error: "Unggahan belum tersedia." }, 503);
     if (input.action === "sign") {
-      if (input.kind !== "avatar" && user.role !== "ADMIN")
+      if (input.kind !== "avatar" && !isAdmin(user))
         return json({ error: "Akses unggahan dibatasi." }, 403);
       const invalid = validateDeclaredMedia(
         input.kind,
@@ -156,7 +170,7 @@ export async function POST(request: Request) {
           429,
         );
       const policy = mediaPolicy(input.kind);
-      const publicId = randomUUID();
+      const publicId = `${randomUUID()}${input.kind === "document" ? ".pdf" : ""}`;
       const folder = `taxedco/${input.kind}`;
       const params: Record<string, string | number | boolean> = {
         timestamp: Math.floor(Date.now() / 1000),
@@ -165,7 +179,8 @@ export async function POST(request: Request) {
         overwrite: false,
         allowed_formats: policy.formats.join(","),
       };
-      if (input.kind !== "video") {
+      if (input.kind === "document") params.type = "authenticated";
+      if (input.kind === "avatar" || input.kind === "image") {
         params.transformation =
           input.kind === "avatar"
             ? "c_fill,h_400,w_400/f_webp"
@@ -189,7 +204,7 @@ export async function POST(request: Request) {
     }
 
     const ticket = verifyMediaTicket(input.ticket, ticketSecret, user.id);
-    if (!ticket || (ticket.kind !== "avatar" && user.role !== "ADMIN"))
+    if (!ticket || (ticket.kind !== "avatar" && !isAdmin(user)))
       return json(
         { error: "Izin unggahan tidak valid atau sudah kedaluwarsa." },
         403,
@@ -197,18 +212,63 @@ export async function POST(request: Request) {
     const policy = mediaPolicy(ticket.kind);
     const resource = await cloudinary.api.resource(ticket.publicId, {
       resource_type: policy.resourceType,
+      type: ticket.kind === "document" ? "authenticated" : "upload",
     });
     const verified = inspectCompletedMedia(ticket, resource, config.cloud_name);
     if ("error" in verified) {
       if (verified.destroy) {
         const removed = await cloudinary.uploader.destroy(ticket.publicId, {
           resource_type: policy.resourceType,
+          type: ticket.kind === "document" ? "authenticated" : "upload",
           invalidate: true,
         });
         if (removed.result !== "ok" && removed.result !== "not found")
           throw new Error("Rejected media cleanup failed.");
       }
       return json({ error: verified.error }, verified.status);
+    }
+    if (ticket.kind === "document") {
+      const downloadUrl = cloudinary.utils.private_download_url(
+        ticket.publicId,
+        "",
+        {
+          resource_type: "raw",
+          type: "authenticated",
+          expires_at: Math.floor(Date.now() / 1000) + 60,
+        },
+      );
+      const download = await fetch(downloadUrl, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      });
+      const reader = download.body?.getReader();
+      let header = "";
+      if (download.ok && reader) {
+        while (header.length < 5) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          header += new TextDecoder().decode(
+            chunk.value.slice(0, 5 - header.length),
+          );
+        }
+      }
+      await reader?.cancel().catch(() => undefined);
+      if (!download.ok || header !== "%PDF-") {
+        await cloudinary.uploader.destroy(ticket.publicId, {
+          resource_type: "raw",
+          type: "authenticated",
+          invalidate: true,
+        });
+        return json(
+          { error: "Dokumen harus berupa file PDF yang valid." },
+          400,
+        );
+      }
+      return json({
+        url: ticket.publicId,
+        publicId: ticket.publicId,
+        originalFilename: resource.original_filename || "Modul pembelajaran",
+      });
     }
     return json({ url: verified.url });
   } catch {

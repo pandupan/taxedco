@@ -93,10 +93,6 @@ export default async function DashboardPage() {
           </div>
         )}
       </section>
-      <div className="mt-8 border-t border-border pt-6 text-xs leading-6 text-muted-foreground">
-        Anda berada di versi MVP. Materi dan sertifikat pada platform ini
-        merupakan contoh untuk demonstrasi.
-      </div>
     </>
   );
 }

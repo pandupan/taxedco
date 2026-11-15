@@ -31,9 +31,6 @@ export default function AuthLayout({
           className="aspect-[3/2] w-full rounded-2xl object-cover"
           priority
         />
-        <p className="text-xs text-muted-foreground">
-          MVP dengan konten pembelajaran contoh.
-        </p>
       </aside>
       <div className="mx-auto w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground sm:p-9">
         {children}

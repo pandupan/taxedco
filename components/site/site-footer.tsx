@@ -35,24 +35,20 @@ export function SiteFooter() {
             <Link href="/tentang" className="opacity-80 hover:underline">
               Tentang kami
             </Link>
-            <a
-              href="https://taxedco.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link href="/premium" className="opacity-80 hover:underline">
+              Paket Premium
+            </Link>
+            <Link
+              href="/dashboard/profil"
               className="opacity-80 hover:underline"
             >
-              Website perusahaan
-            </a>
-            <Link href="/#konsultasi" className="opacity-80 hover:underline">
-              Konsultasi
+              Pengaturan akun
             </Link>
           </div>
         </nav>
       </div>
       <div className="container-page flex flex-wrap items-center justify-between gap-4 border-t border-white/15 py-5 text-xs opacity-75">
-        <p>
-          © {new Date().getFullYear()} Taxedco. Versi MVP dengan materi contoh.
-        </p>
+        <p>© {new Date().getFullYear()} Taxedco. Tax Education & Consulting.</p>
         <div className="flex gap-5">
           <Link href="/privasi" className="hover:underline">
             Privasi

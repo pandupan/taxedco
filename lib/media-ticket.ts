@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export type MediaKind = "avatar" | "image" | "video";
+export type MediaKind = "avatar" | "image" | "video" | "document";
 export type MediaTicket = {
   userId: string;
   kind: MediaKind;
@@ -10,11 +10,18 @@ export type MediaTicket = {
 
 export const MEDIA_TICKET_TTL = 10 * 60 * 1000;
 const OWNED_MEDIA_ID =
-  /^taxedco\/(avatar|image|video)\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  /^taxedco\/(?:avatar|image|video)\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$|^taxedco\/document\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/;
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const VIDEO_TYPES = ["video/mp4", "video/webm"];
 
 export function mediaPolicy(kind: MediaKind) {
+  if (kind === "document")
+    return {
+      resourceType: "raw" as const,
+      maxBytes: 10 * 1024 * 1024,
+      formats: ["pdf"],
+      contentTypes: ["application/pdf"],
+    };
   return kind === "video"
     ? {
         resourceType: "video" as const,
@@ -41,12 +48,16 @@ export function validateDeclaredMedia(
   if (size > policy.maxBytes)
     return {
       error:
-        kind === "video" ? "Video maksimal 25 MB." : "Gambar maksimal 5 MB.",
+        kind === "video"
+          ? "Video maksimal 25 MB."
+          : kind === "document"
+            ? "PDF maksimal 10 MB."
+            : "Gambar maksimal 5 MB.",
       status: 413,
     };
   if (!policy.contentTypes.includes(contentType))
     return {
-      error: "Gunakan JPG, PNG, WebP atau video MP4/WebM sesuai jenis media.",
+      error: "Pilih format file yang sesuai: gambar, video MP4/WebM, atau PDF.",
       status: 400,
     };
   return null;
@@ -101,7 +112,7 @@ export function verifyMediaTicket(
       !payload ||
       typeof payload !== "object" ||
       payload.userId !== userId ||
-      !["avatar", "image", "video"].includes(payload.kind) ||
+      !["avatar", "image", "video", "document"].includes(payload.kind) ||
       typeof payload.publicId !== "string" ||
       !isOwnedMediaId(payload.kind, payload.publicId) ||
       !Number.isSafeInteger(payload.expiresAt) ||
@@ -167,17 +178,22 @@ export function inspectCompletedMedia(
   if (resource.bytes > policy.maxBytes)
     return {
       error:
-        ticket.kind === "video"
-          ? "Video maksimal 25 MB."
-          : "Gambar maksimal 5 MB.",
+        ticket.kind === "document"
+          ? "PDF maksimal 10 MB."
+          : ticket.kind === "video"
+            ? "Video maksimal 25 MB."
+            : "Gambar maksimal 5 MB.",
       status: 413,
       destroy: true,
     };
   if (
     resource.resource_type !== policy.resourceType ||
-    resource.type !== "upload" ||
-    typeof resource.format !== "string" ||
-    !policy.formats.includes(resource.format)
+    resource.type !==
+      (ticket.kind === "document" ? "authenticated" : "upload") ||
+    (ticket.kind === "document"
+      ? resource.format !== undefined && resource.format !== "pdf"
+      : typeof resource.format !== "string" ||
+        !policy.formats.includes(resource.format))
   )
     return {
       error: "Format unggahan tidak sesuai dengan jenis media.",
@@ -193,9 +209,13 @@ export function inspectCompletedMedia(
       url.search ||
       url.hash ||
       !url.pathname.startsWith(
-        `/${cloudName}/${policy.resourceType}/upload/`,
+        `/${cloudName}/${policy.resourceType}/${ticket.kind === "document" ? "authenticated" : "upload"}/`,
       ) ||
-      !url.pathname.endsWith(`/${ticket.publicId}.${resource.format}`)
+      !url.pathname.endsWith(
+        ticket.kind === "document"
+          ? `/${ticket.publicId}`
+          : `/${ticket.publicId}.${resource.format}`,
+      )
     )
       return {
         error: "Alamat unggahan tidak dapat diverifikasi.",

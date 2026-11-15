@@ -2,13 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, LayoutDashboard, UserRound } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  LayoutDashboard,
+  UserRound,
+  Receipt,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/dashboard/kelas", label: "Kelas saya", icon: BookOpen },
   { href: "/dashboard/sertifikat", label: "Sertifikat", icon: Award },
+  { href: "/dashboard/transaksi", label: "Transaksi saya", icon: Receipt },
   { href: "/dashboard/profil", label: "Profil saya", icon: UserRound },
 ];
 

@@ -29,7 +29,6 @@ export default async function ArticlePage({ params }: PageProps) {
         </Link>
         <p className="mb-4 mt-8 text-sm font-medium text-primary">
           {article.category}{" "}
-          <span className="text-muted-foreground">· Materi contoh</span>
         </p>
         <h1 className="text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
           {article.title}
@@ -56,9 +55,8 @@ export default async function ArticlePage({ params }: PageProps) {
             ))}
         </div>
         <div className="mt-10 rounded-lg border bg-muted/40 p-5 text-sm leading-7 text-muted-foreground">
-          <p className="font-semibold text-foreground">Catatan konten MVP</p>
+          <p className="font-semibold text-foreground">Catatan pembelajaran</p>
           <p className="mt-2">
-            Artikel ini menggunakan narasi contoh untuk menguji tampilan.
             Gunakan sumber resmi dan konsultasi profesional untuk keputusan
             perpajakan.
           </p>

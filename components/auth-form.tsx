@@ -166,7 +166,7 @@ export function AuthForm({
             </Link>{" "}
             dan{" "}
             <Link href="/privasi" className="underline underline-offset-4">
-              informasi privasi MVP
+              informasi privasi
             </Link>
             .
           </p>

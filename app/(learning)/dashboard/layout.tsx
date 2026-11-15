@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
+import { isAdmin } from "@/lib/roles";
 import { DashboardNav } from "@/components/learning/dashboard-nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -43,7 +44,7 @@ export default async function DashboardLayout({
           >
             Cari kelas lainnya
           </Link>
-          {user.role === "ADMIN" && (
+          {isAdmin(user) && (
             <Link
               className="block font-medium text-primary hover:underline"
               href="/admin"

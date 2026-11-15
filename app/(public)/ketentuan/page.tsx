@@ -1,72 +1,73 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Ketentuan penggunaan MVP" };
+export const metadata: Metadata = { title: "Ketentuan penggunaan" };
 
 export default function TermsPage() {
   return (
     <main id="main-content" className="container-page py-12 md:py-16">
       <div className="mx-auto max-w-3xl">
-        <p className="mb-3 text-sm font-medium text-primary">
-          Dokumen sementara untuk pengujian
-        </p>
         <h1 className="text-3xl font-semibold tracking-tight">
-          Ketentuan penggunaan MVP
+          Ketentuan penggunaan
         </h1>
         <p className="mt-5 leading-8 text-muted-foreground">
-          Taxedco Learning versi ini dibuat untuk mencoba alur pembelajaran.
-          Dokumen ini adalah draf penggunaan MVP dan memerlukan peninjauan
-          sebelum peluncuran operasional.
+          Ketentuan ini menjelaskan penggunaan akun, akses kelas, dan kegiatan
+          belajar pada Taxedco.
         </p>
         <div className="mt-9 space-y-8 leading-8 text-muted-foreground">
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-foreground">
-              Materi contoh
-            </h2>
-            <p>
-              Kelas, artikel, soal latihan, dan narasi pada portal ini adalah
-              konten contoh. Konten tidak dimaksudkan sebagai nasihat perpajakan
-              atau pengganti sumber peraturan resmi.
-            </p>
-          </section>
           <section>
             <h2 className="mb-3 text-xl font-semibold text-foreground">
               Akun dan kegiatan belajar
             </h2>
             <p>
-              Gunakan akun Anda sendiri untuk mengikuti kelas. Simpan kredensial
-              dengan baik dan gunakan data uji selama pengembangan. Progres
-              serta hasil tes tersimpan pada akun yang digunakan.
+              Gunakan akun Anda sendiri dan jaga kerahasiaan kredensial.
+              Progres, hasil tes, dan sertifikat tersimpan pada akun yang
+              digunakan. Lengkapi nama dengan benar sebelum menyelesaikan kelas.
             </p>
           </section>
           <section>
             <h2 className="mb-3 text-xl font-semibold text-foreground">
-              Sertifikat contoh
+              Akses kelas dan Premium
             </h2>
             <p>
-              Sertifikat diterbitkan oleh aplikasi setelah syarat pembelajaran
-              terpenuhi. Sertifikat MVP hanya membuktikan penyelesaian alur uji,
-              bukan sertifikasi profesi, izin praktik, atau bukti kompetensi
-              resmi.
+              Pembelian satu kelas memberikan akses ke kelas tersebut. Premium
+              memberikan akses ke seluruh kelas yang diterbitkan selama masa
+              aktif paket. Setelah Premium berakhir, progres tetap tersimpan dan
+              kelas yang telah dibeli secara terpisah tetap dapat diakses.
             </p>
           </section>
           <section>
             <h2 className="mb-3 text-xl font-semibold text-foreground">
-              Media dan pengembangan
+              Pembayaran
             </h2>
             <p>
-              Media contoh mengikuti sumber dan hak penggunaannya masing-masing.
-              Fitur serta konten dapat diperbarui selama tahap pengembangan.
-              Informasi layanan perusahaan tersedia di{" "}
-              <a
-                href="https://taxedco.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-primary underline underline-offset-4"
-              >
-                website Taxedco
-              </a>
-              .
+              Harga ditampilkan sebelum checkout. Akses diaktifkan setelah
+              status pembayaran dikonfirmasi oleh penyedia pembayaran. Checkout
+              saat ini menggunakan Midtrans Sandbox untuk transaksi uji; gunakan
+              hanya metode dan data pengujian yang ditampilkan pada halaman
+              pembayaran.
+            </p>
+          </section>
+          <section>
+            <h2 className="mb-3 text-xl font-semibold text-foreground">
+              Materi dan sertifikat
+            </h2>
+            <p>
+              Materi disediakan untuk pembelajaran dan tidak menggantikan
+              nasihat profesional atas keadaan perpajakan tertentu. Sertifikat
+              mencatat penyelesaian materi dan evaluasi dalam kelas Taxedco.
+              Sertifikat penyelesaian bukan izin praktik atau sertifikasi
+              profesi.
+            </p>
+          </section>
+          <section>
+            <h2 className="mb-3 text-xl font-semibold text-foreground">
+              Penggunaan media
+            </h2>
+            <p>
+              Gunakan materi untuk kebutuhan belajar pribadi. Hormati hak cipta
+              pemilik media dan jangan membagikan akses akun atau
+              mendistribusikan kembali materi tanpa izin.
             </p>
           </section>
         </div>

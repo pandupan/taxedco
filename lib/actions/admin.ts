@@ -75,12 +75,12 @@ export async function deleteCourse(formData: FormData): Promise<ActionState> {
     const id = idSchema.parse(formData.get("id"));
     const course = await db.course.findUnique({
       where: { id },
-      include: { _count: { select: { enrollments: true } } },
+      include: { _count: { select: { enrollments: true, orders: true } } },
     });
-    if (course?._count.enrollments)
+    if (course && (course._count.enrollments || course._count.orders))
       return {
         error:
-          "Kelas berpeserta tidak dapat dihapus. Arsipkan melalui status draf.",
+          "Kelas yang memiliki peserta atau transaksi tidak dapat dihapus. Arsipkan melalui status draf.",
       };
     if (course) await db.course.delete({ where: { id } });
     return { success: "Kelas berhasil dihapus." };

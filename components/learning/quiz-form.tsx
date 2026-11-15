@@ -58,7 +58,7 @@ export function QuizForm({
           {type === "PRE"
             ? "Hasil awal Anda sudah tersimpan. Sekarang, pelajari setiap materi sesuai urutan dan ritme Anda."
             : state.passed
-              ? "Seluruh materi dan evaluasi sudah selesai. Sertifikat demo Anda dapat dibuka dari dashboard."
+              ? "Seluruh materi dan evaluasi sudah selesai. Sertifikat Anda dapat dibuka dari dashboard."
               : "Nilai kelulusan adalah 70. Buka kembali materi yang perlu diulang, lalu kerjakan post-test lagi."}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">

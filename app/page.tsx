@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Play } from "lucide-react";
+import { ArrowRight, BookOpen, Play } from "lucide-react";
 import { getArticles, getCourses } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { CourseCard } from "@/components/course-card";
@@ -18,7 +18,7 @@ const learningSteps = [
   },
   {
     title: "Catat pencapaian belajar",
-    description: "Selesaikan post-test untuk memperoleh sertifikat contoh.",
+    description: "Selesaikan post-test untuk memperoleh sertifikat belajar.",
   },
 ];
 
@@ -30,10 +30,10 @@ export default async function Home() {
       <section className="border-b bg-muted/40">
         <div className="container-page grid items-center gap-10 py-12 md:grid-cols-[1.05fr_1fr] md:gap-14 md:py-16 lg:py-20">
           <div>
-            <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-primary">
+            {/* <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-primary">
               <span className="h-px w-7 bg-primary" />
               Ruang belajar perpajakan
-            </p>
+            </p> */}
             <h1 className="max-w-xl text-balance text-4xl font-semibold leading-[1.15] tracking-tight sm:text-5xl lg:text-[3.6rem]">
               Pajak lebih jelas.
               <br />
@@ -55,7 +55,7 @@ export default async function Home() {
               </Button>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
-              <span className="flex items-center gap-2">
+              {/* <span className="flex items-center gap-2">
                 <CheckCircle2
                   className="size-4 text-primary"
                   aria-hidden="true"
@@ -68,7 +68,7 @@ export default async function Home() {
                   aria-hidden="true"
                 />
                 Pre-test dan post-test
-              </span>
+              </span> */}
             </div>
           </div>
           <div className="relative pb-6 pr-0 sm:pr-5">
@@ -115,8 +115,8 @@ export default async function Home() {
               Bekal pajak, mulai dari dasar.
             </h2>
             <p className="mt-3 max-w-xl leading-7 text-muted-foreground">
-              Pilih materi yang dekat dengan kebutuhan Anda. Seluruh kelas
-              berikut berisi materi contoh untuk mencoba alur belajar.
+              Pilih materi yang dekat dengan kebutuhan Anda, lalu bangun
+              pemahaman melalui pembelajaran yang terarah.
             </p>
           </div>
           <Button asChild variant="outline">
@@ -220,9 +220,6 @@ export default async function Home() {
                   <div className="self-center">
                     <p className="mb-2 text-xs font-medium text-primary">
                       {article.category}{" "}
-                      <span className="font-normal text-muted-foreground">
-                        · Materi contoh
-                      </span>
                     </p>
                     <h3 className="text-base font-semibold leading-snug sm:text-lg">
                       <Link

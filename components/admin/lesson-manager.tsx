@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { FileText } from "lucide-react";
 import { deleteLesson, saveLesson } from "@/lib/actions/admin";
 import { MediaUpload } from "@/components/media-upload";
 import { DeleteButton } from "@/components/admin/delete-button";
@@ -19,6 +20,8 @@ type LessonValue = {
   position: number;
   duration: number;
   videoUrl: string;
+  documentPublicId: string | null;
+  documentName: string | null;
   used?: boolean;
 };
 
@@ -34,9 +37,11 @@ function LessonForm({
   onCreated: (id: string) => void;
 }) {
   const [state, action, pending] = useActionState(saveLesson, null);
-  const [videoUrl, setVideoUrl] = useState(
-    lesson?.videoUrl ?? "https://www.youtube.com/watch?v=yyKdTxqHKMc",
+  const [videoUrl, setVideoUrl] = useState(lesson?.videoUrl ?? "");
+  const [documentPublicId, setDocumentPublicId] = useState(
+    lesson?.documentPublicId ?? "",
   );
+  const [documentName, setDocumentName] = useState(lesson?.documentName ?? "");
   const [values, setValues] = useState({
     title: lesson?.title ?? "",
     description: lesson?.description ?? "",
@@ -54,6 +59,8 @@ function LessonForm({
     <div className="space-y-5">
       <form id={formId} action={action} className="space-y-5">
         <input type="hidden" name="courseId" value={courseId} />
+        <input type="hidden" name="documentPublicId" value={documentPublicId} />
+        <input type="hidden" name="documentName" value={documentName} />
         {lesson && <input type="hidden" name="id" value={lesson.id} />}
         <div className="space-y-2">
           <Label htmlFor={`lesson-title-${fieldId}`}>Judul modul</Label>
@@ -120,13 +127,14 @@ function LessonForm({
           </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`lesson-video-${fieldId}`}>Alamat video</Label>
+          <Label htmlFor={`lesson-video-${fieldId}`}>
+            Alamat video (opsional)
+          </Label>
           <Input
             id={`lesson-video-${fieldId}`}
             name="videoUrl"
             value={videoUrl}
             onChange={(event) => setVideoUrl(event.target.value)}
-            required
             aria-describedby={`lesson-video-help-${fieldId}`}
           />
           <p
@@ -143,6 +151,51 @@ function LessonForm({
           onChange={setVideoUrl}
           disabled={pending}
         />
+        <div className="space-y-4 rounded-lg border p-4">
+          <div>
+            <h3 className="text-sm font-semibold">Modul PDF (opsional)</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Lampirkan bahan bacaan untuk ditampilkan di ruang belajar. Isi
+              setidaknya video atau PDF pada setiap modul.
+            </p>
+          </div>
+          {documentPublicId && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-muted p-3">
+              <p className="flex min-w-0 items-center gap-2 text-sm">
+                <FileText
+                  className="size-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span className="break-all">
+                  {documentName || "Modul PDF terlampir"}
+                </span>
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={pending}
+                onClick={() => {
+                  setDocumentPublicId("");
+                  setDocumentName("");
+                }}
+              >
+                Lepas PDF
+              </Button>
+            </div>
+          )}
+          <MediaUpload
+            kind="document"
+            value={documentPublicId}
+            onChange={setDocumentPublicId}
+            onUploaded={(asset) =>
+              setDocumentName(
+                asset.originalFilename || "Modul pembelajaran.pdf",
+              )
+            }
+            disabled={pending}
+          />
+        </div>
         <FormFeedback state={state} />
       </form>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
@@ -196,16 +249,15 @@ export function LessonManager({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Modul video</CardTitle>
+        <CardTitle>Modul pembelajaran</CardTitle>
         <p className="text-sm leading-6 text-muted-foreground">
-          Susun urutan video dan ringkasan materi. Video contoh yang sama dapat
-          digunakan untuk beberapa modul.
+          Susun urutan materi, video, dan berkas PDF untuk setiap modul.
         </p>
       </CardHeader>
       <CardContent>
         {structureLocked && (
           <p className="mb-5 rounded-lg bg-muted p-4 text-sm leading-6 text-muted-foreground">
-            Kelas sudah memiliki peserta. Judul, ringkasan, dan video tetap
+            Kelas sudah memiliki peserta. Judul, ringkasan, video, dan PDF tetap
             dapat diperbarui; susunan modul tidak dapat ditambah atau dihapus.
           </p>
         )}
