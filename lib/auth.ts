@@ -3,9 +3,14 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { APIError } from "better-auth/api";
+import { after as afterResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { PRIMARY_SUPER_ADMIN_EMAIL, resolveRole } from "@/lib/roles";
+import {
+  enqueueWelcomeEmail,
+  retryPendingEmailsForUser,
+} from "@/lib/email-notifications";
 
 export const googleEnabled = Boolean(
   process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
@@ -61,6 +66,13 @@ export const auth = betterAuth({
             },
           };
         },
+        after: async (user) => {
+          try {
+            await enqueueWelcomeEmail(user);
+          } catch {
+            console.error("Welcome email could not be queued.");
+          }
+        },
       },
     },
     session: {
@@ -75,6 +87,9 @@ export const auth = betterAuth({
               message: "Akun dinonaktifkan. Hubungi administrator.",
             });
           return { data: session };
+        },
+        after: async (session) => {
+          afterResponse(() => retryPendingEmailsForUser(session.userId));
         },
       },
     },

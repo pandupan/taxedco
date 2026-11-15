@@ -31,6 +31,10 @@ Kelas berpeserta tidak dapat dihapus; gunakan status draf untuk mengarsipkan. Su
 
 ## Konfigurasi layanan
 
+### Email transaksional
+
+Email sambutan dan konfirmasi pembayaran memakai Resend dengan layout Taxedco dan antrean database. Mode sementara memakai `Taxedco <onboarding@resend.dev>` dan hanya mengirim ke `RESEND_TEST_RECIPIENT`. Email pengguna lain tidak dialihkan ke alamat tersebut. Pengiriman umum memerlukan domain terverifikasi. Isi `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, dan `RESEND_TEST_RECIPIENT` melalui environment privat. Jalankan `npm run email:preview` untuk melihat HTML tanpa mengirim email. Lihat [panduan email](docs/EMAILS.md) untuk pemicu, retry, dan batas pengujian.
+
 ### Peran dan akun
 
 Super admin membuka `/admin/administrator` untuk menjadikan akun terdaftar sebagai admin atau mencabut aksesnya. Pemilik utama tidak dapat diturunkan atau dinonaktifkan. Perubahan peran mengakhiri sesi akun yang berubah sehingga pengguna harus masuk kembali. Admin biasa dapat memperbarui profil dan status peserta; hanya super admin yang dapat mengelola administrator. Email login tidak dipindahkan melalui formulir profil.

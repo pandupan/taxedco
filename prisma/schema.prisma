@@ -13,24 +13,25 @@ enum QuizType {
 }
 
 model User {
-  id            String        @id
-  name          String
-  email         String        @unique
-  emailVerified Boolean       @default(false)
-  image         String?
-  role          String        @default("USER")
-  isActive      Boolean       @default(true)
-  phone         String        @default("")
-  company       String        @default("")
-  jobTitle      String        @default("")
-  bio           String        @default("")
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  enrollments   Enrollment[]
-  orders        Order[]
-  accessGrants  AccessGrant[]
+  id                 String              @id
+  name               String
+  email              String              @unique
+  emailVerified      Boolean             @default(false)
+  image              String?
+  role               String              @default("USER")
+  isActive           Boolean             @default(true)
+  phone              String              @default("")
+  company            String              @default("")
+  jobTitle           String              @default("")
+  bio                String              @default("")
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  sessions           Session[]
+  accounts           Account[]
+  enrollments        Enrollment[]
+  orders             Order[]
+  accessGrants       AccessGrant[]
+  emailNotifications EmailNotification[]
 }
 
 model Session {
@@ -265,4 +266,28 @@ model AccessGrant {
   createdAt DateTime  @default(now())
 
   @@index([userId, courseId, expiresAt])
+}
+
+model EmailNotification {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind          String
+  recipient     String
+  sender        String?
+  subject       String
+  html          String
+  text          String
+  status        String    @default("PENDING")
+  providerId    String?
+  attempts      Int       @default(0)
+  lockedAt      DateTime?
+  nextAttemptAt DateTime  @default(now())
+  sentAt        DateTime?
+  lastError     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([userId, status, nextAttemptAt])
 }

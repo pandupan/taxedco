@@ -1,6 +1,11 @@
 import "server-only";
+import { after as afterResponse } from "next/server";
 import { db } from "@/lib/db";
 import { addCalendarMonths } from "@/lib/access-rules";
+import {
+  enqueuePaymentEmail,
+  retryPendingEmailsForUser,
+} from "@/lib/email-notifications";
 import {
   midtransStatusSchema,
   nextPaymentStatus,
@@ -105,7 +110,7 @@ export async function reconcileOrder(orderId: string) {
   const incoming = verifiedPaymentStatus(provider, order.id, order.amount);
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      return await db.$transaction(
+      const updated = await db.$transaction(
         async (tx) => {
           // Serialize every order of this user so simultaneous renewals cannot overlap.
           await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${order.userId} FOR UPDATE`;
@@ -167,7 +172,7 @@ export async function reconcileOrder(orderId: string) {
               where: { id: current.grant.id },
               data: { revokedAt: now },
             });
-          return tx.order.update({
+          const updatedOrder = await tx.order.update({
             where: { id: current.id },
             data: {
               status,
@@ -176,9 +181,15 @@ export async function reconcileOrder(orderId: string) {
               paidAt: current.paidAt ?? (status === "PAID" ? now : null),
             },
           });
+          if (status === "PAID" && !current.grant)
+            await enqueuePaymentEmail(tx, current.id);
+          return updatedOrder;
         },
         { isolationLevel: "Serializable", timeout: 10000 },
       );
+      if (updated.status === "PAID")
+        afterResponse(() => retryPendingEmailsForUser(updated.userId));
+      return updated;
     } catch (error) {
       if (
         attempt < 2 &&
