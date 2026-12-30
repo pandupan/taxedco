@@ -1,12 +1,18 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function SiteFooter() {
   return (
     <footer className="bg-[var(--footer-background)] text-[var(--footer-foreground)]">
       <div className="container-page grid gap-8 py-12 md:grid-cols-[1fr_auto] md:gap-16">
         <div>
-          <Link href="/" className="text-3xl font-bold tracking-tight">
-            taxedco<span className="text-[var(--footer-accent)]">.</span>
+          <Link href="/" aria-label="Taxedco, beranda" className="inline-block">
+            <BrandLogo
+              variant="full"
+              surface="dark"
+              className="h-9 w-auto"
+              alt=""
+            />
           </Link>
           <p className="mt-2 text-xs font-medium">Tax Education & Consulting</p>
           <p className="mt-5 max-w-md text-sm leading-7 opacity-80">

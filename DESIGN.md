@@ -51,7 +51,7 @@ Admin Design Read: data workspace for Taxedco operators, a compact sidebar and t
 - Premium durations are 1, 3, 6 and 12 calendar months; class purchases are permanent. Display expiry and price beside the action that needs them.
 - PDF modules open in a labelled dialog only when a document is attached. Signed temporary delivery follows the same entitlement checks as lessons.
 
-The wordmark currently uses plain brand text; it does not invent a replacement company logo. Initials provide the avatar fallback until a user supplies a profile image. Photo sources and usage notes belong in the asset manifest.
+The brand uses the owner-supplied transparent TaxEdCo logo assets (`taxedco-logo.png` for light/print surfaces, `taxedco-logo-dark.png` for dark surfaces/navy footer, and `taxedco-mark.png` for the compact mark/favicon). Initials provide the avatar fallback until a user supplies a profile image. Photo and brand asset sources and usage notes belong in the asset manifest.
 
 ## Verification before delivery
 

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { isAdmin } from "@/lib/roles";
+import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -147,13 +148,18 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
     <>
       <header className="relative z-30 border-b bg-background">
         <div className="container-page flex h-20 items-center justify-between gap-5">
-          <Link href="/" aria-label="Taxedco, beranda" className="shrink-0">
-            <span className="block text-[30px] font-bold leading-none tracking-tight text-primary">
-              taxedco<span className="text-foreground">.</span>
-            </span>
-            <span className="mt-1.5 block text-[9px] font-semibold tracking-[.1em] text-muted-foreground">
-              EDUCATION & CONSULTING
-            </span>
+          <Link
+            href="/"
+            aria-label="Taxedco, beranda"
+            className="flex shrink-0 items-center"
+          >
+            <BrandLogo
+              variant="full"
+              surface="auto"
+              preload
+              className="h-9 w-auto sm:h-10"
+              alt=""
+            />
           </Link>
           <nav
             aria-label="Navigasi utama"
@@ -297,7 +303,15 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
               </SheetTrigger>
               <SheetContent side="right" className="w-80">
                 <SheetHeader>
-                  <SheetTitle>taxedco.</SheetTitle>
+                  <SheetTitle>
+                    <BrandLogo
+                      variant="full"
+                      surface="auto"
+                      className="h-8 w-auto"
+                      alt=""
+                    />
+                    <span className="sr-only">taxedco.</span>
+                  </SheetTitle>
                   <SheetDescription>
                     Ruang belajar perpajakan Anda.
                   </SheetDescription>

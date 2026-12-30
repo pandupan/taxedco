@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -103,13 +104,25 @@ export function AdminWorkspace({
             collapsed && "justify-center px-2",
           )}
         >
-          <span className="text-2xl font-bold tracking-tight text-primary">
-            {collapsed ? "t." : "taxedco."}
-          </span>
-          {!collapsed && (
-            <span className="ml-2 rounded border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-              admin
-            </span>
+          {collapsed ? (
+            <BrandLogo
+              variant="mark"
+              surface="auto"
+              className="size-8"
+              alt=""
+            />
+          ) : (
+            <>
+              <BrandLogo
+                variant="full"
+                surface="auto"
+                className="h-7 w-auto"
+                alt=""
+              />
+              <span className="ml-2 rounded border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                admin
+              </span>
+            </>
           )}
         </Link>
         <div className="flex-1 overflow-y-auto px-3 py-6">
@@ -162,8 +175,14 @@ export function AdminWorkspace({
               </SheetTrigger>
               <SheetContent side="left" className="w-72">
                 <SheetHeader>
-                  <SheetTitle className="text-2xl tracking-tight text-primary">
-                    taxedco.
+                  <SheetTitle className="flex items-center">
+                    <BrandLogo
+                      variant="full"
+                      surface="auto"
+                      className="h-7 w-auto"
+                      alt=""
+                    />
+                    <span className="sr-only">taxedco.</span>
                   </SheetTitle>
                   <SheetDescription>Pengelolaan pembelajaran</SheetDescription>
                 </SheetHeader>

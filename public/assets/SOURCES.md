@@ -16,6 +16,16 @@ Downloaded on 2026-11-06 from Unsplash image delivery. Photos are illustrative b
 
 User-supplied source: https://youtu.be/yyKdTxqHKMc. The dummy curriculum reuses one file rather than duplicating it per lesson. Replace example material with licensed Taxedco content before public release.
 
+## Brand logo
+
+Owner-supplied source image: `WhatsApp_Image_2026-12-29_at_11.06.59.jpeg` (1600×1008 JPEG). Background texture and gray drop shadow were removed via chroma-unmixing alpha matting into pure-color transparent RGBA PNGs (no re-vectorization or resampling distortion for the wordmarks):
+
+| File                        | Dimensions | Description                                                                                       |
+| --------------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| brand/taxedco-logo.png      | 964×320    | Light-surface wordmark with `#F7721B` (`Tax` + circle mark) and `#006DC4` (`EdCo`), 4px padding.  |
+| brand/taxedco-logo-dark.png | 964×320    | Dark-surface wordmark sharing the identical alpha matte, with `#F7721B` orange and `#54A8FF` blue. |
+| brand/taxedco-mark.png      | 256×256    | Isolated outer circle + cursive `T` mark (`#F7721B`), centered with ~10% transparent padding.     |
+
 ## Favicon
 
-`brand/favicon.svg` is a text initial using the existing Taxedco blue wordmark direction. `public/favicon.ico` contains its 32-pixel PNG rendition for browsers requesting the conventional icon path.
+`public/favicon.ico` contains 16×16 and 32×32 32-bit RGBA PNG renditions derived from `brand/taxedco-mark.png`. Legacy `brand/favicon.svg` (text initial using the previous Taxedco blue wordmark direction) remains in `brand/` for reference.

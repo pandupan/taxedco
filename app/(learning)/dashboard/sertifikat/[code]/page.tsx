@@ -4,6 +4,7 @@ import { Award } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { PrintButton } from "@/components/learning/print-button";
+import { BrandLogo } from "@/components/brand-logo";
 import styles from "@/components/learning/certificate.module.css";
 
 export const metadata = { title: "Sertifikat penyelesaian" };
@@ -32,8 +33,13 @@ export default async function CertificatePage({
         <PrintButton />
       </div>
       <article className={styles.paper}>
-        <div className="text-3xl font-bold tracking-tight">
-          taxedco<span className="text-primary">.</span>
+        <div className="flex justify-center">
+          <BrandLogo
+            variant="full"
+            surface="light"
+            className="h-10 w-auto"
+            alt="TaxEdCo"
+          />
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           Tax Education & Consulting

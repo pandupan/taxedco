@@ -20,6 +20,17 @@ export const metadata: Metadata = {
   },
   description:
     "Ruang belajar perpajakan Taxedco. Pelajari materi video, uji pemahaman, dan lanjutkan langkah profesional Anda.",
+  icons: {
+    icon: [
+      {
+        url: "/assets/brand/taxedco-mark.png",
+        type: "image/png",
+        sizes: "256x256",
+      },
+      { url: "/favicon.ico", sizes: "16x16 32x32" },
+    ],
+    shortcut: "/favicon.ico",
+  },
   robots: { index: false, follow: false },
 };
 
